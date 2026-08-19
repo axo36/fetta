@@ -19,219 +19,145 @@
     --bronze:#C08552; --argent:#C7CDD6; --or:#E8B84B;
   }
   *{box-sizing:border-box;}
+  html,body{height:100%;}
   body{
-    margin:0; background:#0c0906; font-family:'Work Sans',sans-serif;
-    display:flex; align-items:center; justify-content:center; min-height:100vh; padding:20px;
+    margin:0; background:var(--bg); font-family:'Work Sans',sans-serif;
+    color:var(--cream); overflow:hidden;
   }
-  #phone{
-    width:100%; max-width:420px; height:820px; position:relative;
-    background:var(--bg); border-radius:28px; overflow:hidden; border:1px solid var(--line);
-    box-shadow:0 20px 60px rgba(0,0,0,0.6);
-    display:flex; flex-direction:column;
-  }
+  #app{position:fixed; inset:0; display:flex; flex-direction:column;}
   h1,h2,h3,h4{font-family:'Fraunces',serif; margin:0;}
-  .logo{font-family:'Fraunces',serif; font-weight:800; font-size:24px; color:var(--cream); margin:0;}
+  .logo{font-family:'Fraunces',serif; font-weight:800; font-size:22px; color:var(--cream);}
   .logo span{color:var(--tomato);}
 
   /* header */
-  #header{padding:18px 18px 10px; position:relative; z-index:5;}
-  #header.map-mode{border-bottom:1px solid var(--line);}
+  #header{padding:14px 16px 10px; background:var(--bg); position:relative; z-index:6;}
   .row{display:flex; align-items:center; justify-content:space-between; gap:10px;}
-  .locrow{display:flex; align-items:center; gap:5px; font-size:12px; color:var(--text-muted);}
-  .locrow svg{stroke:var(--tomato);}
-  .headerRight{display:flex; align-items:center; gap:10px;}
-  .bellbtn{
-    position:relative; background:var(--surface); border:1px solid var(--line); border-radius:50%;
-    width:34px; height:34px; display:flex; align-items:center; justify-content:center; cursor:pointer;
+  .headerRight{display:flex; align-items:center; gap:8px;}
+  .iconbtn{
+    background:var(--surface); border:1px solid var(--line); border-radius:50%;
+    width:34px; height:34px; display:flex; align-items:center; justify-content:center; cursor:pointer; flex-shrink:0;
   }
-  .bellbtn svg{stroke:var(--tomato); width:16px; height:16px;}
-  .bellbtn .dot{position:absolute; top:6px; right:7px; width:7px; height:7px; border-radius:50%; background:var(--tomato); border:1.5px solid var(--bg);}
-
+  .iconbtn svg{stroke:var(--tomato); width:16px; height:16px;}
   .searchbar{
     display:flex; align-items:center; gap:8px; background:var(--surface);
-    border:1px solid var(--line); border-radius:12px; padding:10px 12px; margin-top:14px;
+    border:1px solid var(--line); border-radius:12px; padding:10px 12px; margin-top:12px;
   }
   .searchbar input{
     background:none; border:none; outline:none; color:var(--cream);
     font-family:'Work Sans'; font-size:14px; flex:1;
   }
   .searchbar input::placeholder{color:var(--text-muted);}
-
-  .tags{display:flex; gap:8px; overflow-x:auto; margin-top:12px; padding-bottom:4px;}
+  .tags{display:flex; gap:8px; overflow-x:auto; margin-top:10px; padding-bottom:2px;}
   .tags::-webkit-scrollbar{display:none;}
   .chip{
-    flex-shrink:0; padding:7px 13px; border-radius:999px; border:1px solid var(--line);
-    background:transparent; color:var(--text-muted); font-family:'Work Sans'; font-size:13px;
-    font-weight:500; white-space:nowrap; cursor:pointer; transition:all .15s ease;
+    flex-shrink:0; padding:6px 12px; border-radius:999px; border:1px solid var(--line);
+    background:transparent; color:var(--text-muted); font-family:'Work Sans'; font-size:12.5px;
+    font-weight:500; white-space:nowrap; cursor:pointer;
   }
   .chip.active{background:var(--tomato); border-color:var(--tomato); color:var(--cream);}
 
-  /* proximity toast */
-  #toast{
-    position:absolute; top:-140px; left:10px; right:10px; z-index:50;
-    background:var(--surface); border:1px solid var(--tomato); border-radius:16px; padding:12px;
-    display:flex; gap:10px; align-items:center; box-shadow:0 10px 30px rgba(0,0,0,0.5);
-    transition:top .4s cubic-bezier(.34,1.56,.64,1); cursor:pointer;
+  /* status / errors */
+  #status{padding:0 16px; font-size:12.5px; color:var(--text-muted); min-height:0;}
+  #status.error{color:#e88a6f;}
+
+  /* main layout */
+  #main{flex:1; position:relative; min-height:0;}
+  #map{position:absolute; inset:0;}
+  #locateBtn{
+    position:absolute; right:14px; bottom:14px; z-index:5;
+    background:var(--tomato); color:var(--cream); border:none; border-radius:999px;
+    padding:11px 16px; font-family:'Work Sans'; font-weight:600; font-size:13px; cursor:pointer;
+    display:flex; align-items:center; gap:7px; box-shadow:0 6px 18px rgba(0,0,0,0.4);
   }
-  #toast.show{top:64px;}
-  #toast img{width:48px; height:48px; border-radius:10px; object-fit:cover; flex-shrink:0;}
-  #toast .txt{flex:1;}
-  #toast .txt .lbl{font-size:10px; font-weight:700; letter-spacing:.04em; text-transform:uppercase;}
-  #toast .txt .name{font-family:'Fraunces'; font-weight:650; font-size:14px; color:var(--cream); margin-top:2px;}
-  #toast .txt .sub{font-size:11px; color:var(--text-muted); margin-top:1px;}
-  #toast .close{background:none; border:none; cursor:pointer; padding:2px;}
-  #toast .close svg{stroke:var(--text-muted); width:14px; height:14px;}
+  #locateBtn svg{stroke:var(--cream); width:15px; height:15px;}
 
-  /* body / screens */
-  #body{flex:1; overflow:hidden; position:relative;}
-  .screen{position:absolute; inset:0; overflow-y:auto; display:none;}
-  .screen.active{display:block;}
-  #screen-explore, #screen-favoris, #screen-profil{padding:14px 18px 90px;}
-  #screen-favoris{padding-top:18px;}
-  #screen-profil{padding-top:18px;}
-
-  .card-list{display:flex; flex-direction:column; gap:14px;}
-  .empty{font-family:'Work Sans'; color:var(--text-muted); text-align:center; margin-top:40px;}
-
-  .pcard{background:var(--surface); border-radius:18px; overflow:hidden; border:1px solid var(--line); cursor:pointer;}
-  .pcard .cover{position:relative; height:150px;}
-  .pcard .cover img{width:100%; height:100%; object-fit:cover; display:block;}
-  .wedge{
-    width:46px; height:46px; background:var(--tomato); clip-path:polygon(50% 0%,100% 100%,0% 100%);
-    display:flex; align-items:flex-end; justify-content:center; padding-bottom:6px;
-    box-shadow:0 4px 10px rgba(226,70,30,0.35);
+  /* results list (bottom sheet) */
+  #sheet{
+    position:absolute; left:0; right:0; bottom:0; z-index:4;
+    background:var(--bg-elevated); border-top:1px solid var(--line);
+    border-radius:20px 20px 0 0; max-height:44%; display:flex; flex-direction:column;
+    transition:max-height .2s ease;
   }
-  .wedge span{font-family:'Work Sans'; font-weight:700; font-size:12px; color:var(--cream);}
-  .badge-pos{position:absolute; top:10px; left:10px;}
-  .favbtn{
-    position:absolute; top:10px; right:10px; width:34px; height:34px; border-radius:50%;
-    background:rgba(23,17,13,0.65); border:1px solid rgba(243,230,201,0.25);
-    display:flex; align-items:center; justify-content:center; cursor:pointer;
-  }
-  .favbtn svg{stroke:var(--cream);}
-  .favbtn.active svg{stroke:var(--tomato); fill:var(--tomato);}
+  #sheet.expanded{max-height:78%;}
+  #sheetHandle{display:flex; justify-content:center; padding:8px 0 4px; cursor:pointer;}
+  #sheetHandle span{width:36px; height:4px; border-radius:999px; background:var(--line);}
+  #sheetHeader{padding:0 16px 8px; display:flex; justify-content:space-between; align-items:center;}
+  #sheetHeader h3{font-size:15px; color:var(--cream);}
+  #sheetHeader span{font-size:12px; color:var(--text-muted);}
+  #resultsList{overflow-y:auto; padding:0 16px 16px; display:flex; flex-direction:column; gap:10px;}
+  .rcard{display:flex; gap:10px; background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:8px; cursor:pointer;}
+  .rcard img{width:64px; height:64px; object-fit:cover; border-radius:10px; flex-shrink:0; background:var(--bg);}
+  .rcard .rc-info{flex:1; min-width:0;}
+  .rcard h4{font-size:14px; color:var(--cream); font-weight:650; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .rcard p{margin:3px 0 0; font-size:12px; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .rcard .stars{display:flex; gap:1px; margin-top:4px;}
+  .rcard .stars svg{width:11px; height:11px;}
+  .rc-fav{flex-shrink:0; width:30px; height:30px; border-radius:50%; background:var(--bg); border:1px solid var(--line); display:flex; align-items:center; justify-content:center; cursor:pointer;}
+  .rc-fav svg{stroke:var(--cream); width:14px; height:14px;}
+  .rc-fav.active svg{stroke:var(--tomato); fill:var(--tomato);}
+  .empty{font-size:13px; color:var(--text-muted); text-align:center; padding:20px 0;}
 
-  /* prestige medal */
-  .medal{
-    position:absolute; bottom:10px; left:10px; display:flex; align-items:center; gap:6px;
-    background:rgba(23,17,13,0.8); padding:4px 10px 4px 6px; border-radius:999px;
-  }
-  .medal .dot{width:16px; height:16px; border-radius:50%; display:flex; align-items:center; justify-content:center; flex-shrink:0;}
-  .medal .dot svg{width:10px; height:10px;}
-  .medal span{font-family:'Work Sans'; font-size:10.5px; font-weight:700;}
-  .medal.bronze .dot{background:var(--bronze);} .medal.bronze span{color:var(--bronze);}
-  .medal.argent .dot{background:var(--argent);} .medal.argent span{color:var(--argent);}
-  .medal.or .dot{background:var(--or);} .medal.or span{color:var(--or);}
-  .medal .dot svg{stroke:#17110D; fill:#17110D;}
+  .medal{display:inline-flex; align-items:center; gap:5px; padding:2px 8px 2px 4px; border-radius:999px; margin-top:4px;}
+  .medal .dot{width:14px; height:14px; border-radius:50%; display:flex; align-items:center; justify-content:center; flex-shrink:0;}
+  .medal .dot svg{width:8px; height:8px; stroke:#17110D; fill:#17110D;}
+  .medal span{font-size:10px; font-weight:700;}
+  .medal.bronze{background:rgba(192,133,82,.15);} .medal.bronze .dot{background:var(--bronze);} .medal.bronze span{color:var(--bronze);}
+  .medal.argent{background:rgba(199,205,214,.15);} .medal.argent .dot{background:var(--argent);} .medal.argent span{color:var(--argent);}
+  .medal.or{background:rgba(232,184,74,.15);} .medal.or .dot{background:var(--or);} .medal.or span{color:var(--or);}
 
-  .pcard .info{padding:12px 14px 14px;}
-  .pcard .info .toprow{display:flex; justify-content:space-between; align-items:baseline;}
-  .pcard .info h3{font-weight:650; font-size:18px; color:var(--cream);}
-  .pcard .info .price{font-size:13px; color:var(--text-muted);}
-  .pcard .info .meta{margin:4px 0 8px; font-size:13px; color:var(--text-muted);}
-  .pcard .tags-row{display:flex; gap:6px; flex-wrap:wrap;}
-  .tag-pill{font-size:11px; color:var(--basil); border:1px solid var(--basil); border-radius:999px; padding:2px 8px;}
-
-  .stars{display:flex; gap:2px;}
-  .stars svg{width:14px; height:14px;}
-  .stars.lg svg{width:22px; height:22px; cursor:pointer;}
-  .stars.sm svg{width:11px; height:11px;}
-
-  /* map screen */
-  #screen-map{padding:0 0 74px 0;}
-  #mapwrap{position:relative; height:100%; background:var(--bg-elevated);}
-  #mapwrap svg.bgmap{position:absolute; inset:0; width:100%; height:100%;}
-  .pin{position:absolute; transform:translate(-50%,-100%); background:none; border:none; cursor:pointer; padding:0;}
-  .pin .wedge{width:30px; height:30px; transition:all .15s ease; position:relative;}
-  .pin.selected .wedge{width:38px; height:38px;}
-  .pin .ring{position:absolute; top:-4px; left:50%; transform:translateX(-50%); width:8px; height:8px; border-radius:50%; border:2px solid var(--bg-elevated);}
-  .pin svg.flame{stroke:var(--cream); fill:none;}
-  #mapcard{position:absolute; left:14px; right:14px; bottom:14px; display:none;}
-  #mapcard .inner{display:flex; gap:12px; background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:10px; cursor:pointer;}
-  #mapcard img{width:64px; height:64px; object-fit:cover; border-radius:10px;}
-  #mapcard h4{font-weight:650; font-size:15px; color:var(--cream);}
-  #mapcard p{margin:4px 0; font-size:12px; color:var(--text-muted); font-family:'Work Sans';}
-
-  /* profil */
-  .profile-top{display:flex; align-items:center; gap:14px;}
-  .avatar{width:60px; height:60px; border-radius:50%; background:var(--surface); border:1px solid var(--line); display:flex; align-items:center; justify-content:center;}
-  .avatar svg{stroke:var(--tomato);}
-  .profile-top p{font-size:12px; color:var(--text-muted); margin:4px 0 0;}
-  .stats-row{display:flex; gap:10px; margin-top:20px;}
-  .stat{flex:1; background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:12px 0; text-align:center;}
-  .stat .val{font-family:'Fraunces'; font-weight:800; font-size:20px; color:var(--tomato);}
-  .stat .lbl{font-size:11px; color:var(--text-muted);}
-  .badge-row{margin-top:22px; display:flex; align-items:center; gap:10px; font-size:13px; color:var(--cream);}
-  .badge-row svg{stroke:var(--basil);}
-  .badge-row strong{color:var(--basil);}
-
-  .legend{margin-top:26px; background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:16px;}
-  .legend h4{font-size:14px; color:var(--cream); margin-bottom:10px;}
-  .legend-row{display:flex; align-items:flex-start; gap:10px; margin-bottom:12px;}
-  .legend-row:last-child{margin-bottom:0;}
-  .legend-dot{width:22px; height:22px; border-radius:50%; display:flex; align-items:center; justify-content:center; flex-shrink:0; margin-top:1px;}
-  .legend-dot svg{width:12px; height:12px; stroke:#17110D; fill:#17110D;}
-  .legend-txt strong{font-size:13px; color:var(--cream); display:block;}
-  .legend-txt span{font-size:12px; color:var(--text-muted); line-height:1.4;}
-
-  /* detail */
-  #detail{position:absolute; inset:0; background:var(--bg); overflow-y:auto; z-index:30; display:none;}
+  /* detail panel */
+  #detail{position:absolute; inset:0; background:var(--bg); z-index:20; overflow-y:auto; display:none;}
   #detail.active{display:block;}
-  #detail .hero{position:relative; height:240px;}
-  #detail .hero img{width:100%; height:100%; object-fit:cover; display:block;}
-  #detail .hero::after{content:""; position:absolute; inset:0; background:linear-gradient(180deg, rgba(23,17,13,0.1) 0%, rgba(23,17,13,0.9) 100%);}
+  .hero{position:relative; height:220px; background:var(--surface);}
+  .hero img{width:100%; height:100%; object-fit:cover; display:block;}
+  .hero::after{content:""; position:absolute; inset:0; background:linear-gradient(180deg, rgba(23,17,13,0.05) 0%, rgba(23,17,13,0.92) 100%);}
   .circlebtn{
     position:absolute; width:36px; height:36px; border-radius:50%; background:rgba(23,17,13,0.65);
     border:1px solid rgba(243,230,201,0.25); display:flex; align-items:center; justify-content:center; cursor:pointer; z-index:2;
   }
   .circlebtn svg{stroke:var(--cream);}
-  #detail-back{top:14px; left:14px;}
-  #detail-fav{top:14px; right:14px;}
-  #detail-fav.active svg{stroke:var(--tomato); fill:var(--tomato);}
+  #d-back{top:14px; left:14px;} #d-fav{top:14px; right:14px;}
+  #d-fav.active svg{stroke:var(--tomato); fill:var(--tomato);}
   .hero-text{position:absolute; bottom:14px; left:18px; right:18px; z-index:2;}
-  .hero-medal{display:inline-flex; align-items:center; gap:6px; background:rgba(23,17,13,0.75); padding:4px 10px 4px 6px; border-radius:999px; margin-bottom:8px;}
-  .hero-medal .dot{width:16px; height:16px; border-radius:50%; display:flex; align-items:center; justify-content:center;}
-  .hero-medal .dot svg{width:10px; height:10px; stroke:#17110D; fill:#17110D;}
-  .hero-medal span{font-size:11px; font-weight:700;}
-  .hero-text h1{font-weight:800; font-size:28px; color:var(--cream);}
+  .hero-text h1{font-weight:800; font-size:24px; color:var(--cream);}
   .hero-meta{display:flex; align-items:center; gap:8px; margin-top:6px;}
+  .hero-meta .stars svg{width:14px; height:14px;}
   .hero-meta span{font-size:13px; color:var(--text-muted);}
-
-  .detail-tags{padding:16px 18px 6px; display:flex; gap:8px; flex-wrap:wrap;}
-  .detail-tabs{display:flex; gap:18px; padding:14px 18px; border-bottom:1px solid var(--line);}
-  .dtab{background:none; border:none; cursor:pointer; font-family:'Work Sans'; font-weight:600; font-size:14px; text-transform:capitalize; color:var(--text-muted); border-bottom:2px solid transparent; padding-bottom:10px;}
-  .dtab.active{color:var(--tomato); border-bottom:2px solid var(--tomato);}
-  .dtab-panel{padding:18px; display:none;}
-  .dtab-panel.active{display:block;}
-
-  .sig{font-size:13px; color:var(--text-muted); margin-top:0;}
-  .sig strong{color:var(--cream);}
-  .grid2{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
-  .grid2 img{width:100%; height:130px; object-fit:cover; border-radius:12px; border:1px solid var(--line);}
-  .addmenu{
-    height:130px; border-radius:12px; border:1px dashed var(--tomato); background:transparent;
-    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px;
-    color:var(--tomato); cursor:pointer; font-family:'Work Sans'; font-size:12px;
+  #d-body{padding:16px 18px 40px;}
+  .info-item{display:flex; gap:10px; align-items:flex-start; font-size:13px; color:var(--cream); margin-bottom:12px;}
+  .info-item svg{stroke:var(--tomato); margin-top:2px; flex-shrink:0; width:16px; height:16px;}
+  .actions-row{display:flex; gap:10px; margin:14px 0 20px;}
+  .actions-row a, .actions-row button{
+    flex:1; display:flex; align-items:center; justify-content:center; gap:7px;
+    text-decoration:none; border:none; border-radius:12px; padding:11px; cursor:pointer;
+    font-family:'Work Sans'; font-weight:600; font-size:13px;
   }
-  .addmenu svg{stroke:var(--tomato);}
-  .subhead{font-size:12px; color:var(--text-muted); margin-top:18px; margin-bottom:8px;}
-  .grid3{display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px;}
-  .grid3 img{width:100%; height:90px; object-fit:cover; border-radius:10px;}
+  .btn-primary{background:var(--tomato); color:var(--cream);}
+  .btn-secondary{background:var(--surface); color:var(--cream); border:1px solid var(--line) !important;}
+  .actions-row svg{stroke:currentColor; width:15px; height:15px;}
+
+  .subhead{font-size:12px; color:var(--text-muted); margin:18px 0 8px; text-transform:uppercase; letter-spacing:.04em;}
+  .photo-strip{display:flex; gap:8px; overflow-x:auto; padding-bottom:4px;}
+  .photo-strip img{height:100px; border-radius:10px; flex-shrink:0;}
+
+  .review{border-bottom:1px solid var(--line); padding:12px 0;}
+  .review .toprow{display:flex; justify-content:space-between; align-items:center;}
+  .review .toprow span{font-weight:600; font-size:13px; color:var(--cream);}
+  .review p{font-size:13px; color:var(--text-muted); margin:6px 0 0; line-height:1.5;}
+  .review .stars svg{width:11px; height:11px;}
 
   .addreview-btn{
-    width:100%; padding:12px; border-radius:12px; border:none; background:var(--tomato);
-    color:var(--cream); font-family:'Work Sans'; font-weight:600; font-size:14px; cursor:pointer;
-    display:flex; align-items:center; justify-content:center; gap:6px; margin-bottom:16px;
+    width:100%; padding:12px; border-radius:12px; border:1px dashed var(--tomato); background:transparent;
+    color:var(--tomato); font-family:'Work Sans'; font-weight:600; font-size:13px; cursor:pointer;
+    display:flex; align-items:center; justify-content:center; gap:6px; margin:14px 0;
   }
-  #reviewform{background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:14px; margin-bottom:16px; display:none;}
-  #reviewform textarea{
-    width:100%; margin-top:10px; min-height:70px; background:var(--bg); color:var(--cream);
-    border:1px solid var(--line); border-radius:10px; padding:10px; font-family:'Work Sans'; font-size:13px; resize:vertical;
-  }
-  #reviewform input.name{
-    width:100%; margin-top:10px; background:var(--bg); color:var(--cream);
+  #reviewform{background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:14px; margin-bottom:14px; display:none;}
+  #reviewform input, #reviewform textarea{
+    width:100%; background:var(--bg); color:var(--cream);
     border:1px solid var(--line); border-radius:10px; padding:9px 10px; font-family:'Work Sans'; font-size:13px;
   }
+  #reviewform textarea{min-height:70px; margin-top:8px; resize:vertical;}
+  .stars.lg svg{width:22px; height:22px; cursor:pointer;}
   .form-actions{display:flex; align-items:center; gap:10px; margin-top:10px;}
   .addphoto-btn{
     display:flex; align-items:center; gap:6px; background:transparent; border:1px solid var(--line);
@@ -242,182 +168,114 @@
     margin-left:auto; background:var(--basil); border:none; color:var(--bg);
     border-radius:999px; padding:8px 16px; font-family:'Work Sans'; font-weight:600; font-size:13px; cursor:pointer;
   }
-  .review{border-bottom:1px solid var(--line); padding:12px 0;}
-  .review .toprow{display:flex; justify-content:space-between; align-items:center;}
-  .review .toprow span{font-weight:600; font-size:13px; color:var(--cream);}
-  .review p{font-size:13px; color:var(--text-muted); margin:6px 0 0;}
-  .review img{margin-top:8px; width:96px; height:96px; object-fit:cover; border-radius:10px;}
+  .google-note{font-size:11px; color:var(--text-muted); margin-top:14px; line-height:1.5;}
 
-  .info-list{display:flex; flex-direction:column; gap:14px;}
-  .info-item{display:flex; gap:10px; align-items:flex-start; font-size:13px; color:var(--cream);}
-  .info-item svg{stroke:var(--tomato); margin-top:2px; flex-shrink:0;}
-  .route-btn{
-    margin-top:6px; display:flex; align-items:center; justify-content:center; gap:8px;
-    background:var(--tomato); border:none; border-radius:12px; padding:12px; color:var(--cream);
-    font-family:'Work Sans'; font-weight:600; font-size:14px; cursor:pointer;
-  }
-  .route-btn svg{stroke:var(--cream);}
+  .loading{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:10px; background:var(--bg); z-index:2;}
+  .loading svg{width:26px; height:26px; stroke:var(--tomato); animation:spin 1s linear infinite;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+  .loading span{font-size:12.5px; color:var(--text-muted);}
 
-  /* nav */
-  #nav{
-    display:flex; background:var(--bg-elevated); border-top:1px solid var(--line); padding-bottom:6px;
+  #keyWarning{
+    position:absolute; inset:0; z-index:30; background:var(--bg); display:flex; align-items:center; justify-content:center;
+    padding:30px; text-align:center;
   }
-  .navitem{
-    background:none; border:none; cursor:pointer; display:flex; flex-direction:column;
-    align-items:center; gap:4px; flex:1; padding:8px 0; position:relative;
-  }
-  .navitem svg{stroke:var(--text-muted); margin-top:6px;}
-  .navitem span{font-family:'Work Sans'; font-size:10px; font-weight:600; color:var(--text-muted);}
-  .navitem.active svg{stroke:var(--tomato);}
-  .navitem.active span{color:var(--tomato);}
-  .navwedge{position:absolute; top:-1px; width:18px; height:10px; background:var(--tomato); clip-path:polygon(50% 0%,100% 100%,0% 100%); display:none;}
-  .navitem.active .navwedge{display:block;}
+  #keyWarning .box{max-width:320px;}
+  #keyWarning h2{font-size:18px; margin-bottom:10px;}
+  #keyWarning p{font-size:13px; color:var(--text-muted); line-height:1.6; margin-bottom:8px;}
+  #keyWarning code{background:var(--surface); padding:2px 6px; border-radius:6px; color:var(--or); font-size:12px;}
 
   svg{stroke:currentColor; fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round;}
 </style>
 </head>
 <body>
+<div id="app">
 
-<div id="phone">
-  <div id="toast">
-    <img id="toastImg" src="" alt="">
-    <div class="txt">
-      <div class="lbl" id="toastLbl"></div>
-      <div class="name" id="toastName"></div>
-      <div class="sub" id="toastSub"></div>
-    </div>
-    <button class="close" id="toastClose"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
-  </div>
-
-  <!-- HEADER -->
   <div id="header">
     <div class="row">
       <h1 class="logo">Fetta<span>.</span></h1>
       <div class="headerRight">
-        <div class="locrow">
-          <svg viewBox="0 0 24 24" width="13" height="13"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
-          Marseille
-        </div>
-        <button class="bellbtn" id="bellBtn" title="Simuler une notification de proximité">
-          <svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
-          <div class="dot"></div>
+        <button class="iconbtn" id="favToggleBtn" title="Mes favoris">
+          <svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8Z"/></svg>
         </button>
       </div>
     </div>
     <div class="searchbar">
       <svg viewBox="0 0 24 24" width="16" height="16" stroke="#B8A791"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-      <input id="searchInput" placeholder="Chercher une pizzeria, un style…" />
-      <svg viewBox="0 0 24 24" width="16" height="16" stroke="#E2461E"><line x1="4" y1="6" x2="20" y2="6"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="11" y1="18" x2="13" y2="18"/></svg>
+      <input id="citySearch" placeholder="Chercher une ville, une adresse…" />
     </div>
     <div class="tags" id="tagRow"></div>
+    <div id="status"></div>
   </div>
 
-  <!-- BODY -->
-  <div id="body">
-    <div id="screen-explore" class="screen active">
-      <div class="card-list" id="exploreList"></div>
+  <div id="main">
+    <div id="map"></div>
+
+    <button id="locateBtn">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
+      Autour de moi
+    </button>
+
+    <div id="sheet">
+      <div id="sheetHandle"><span></span></div>
+      <div id="sheetHeader">
+        <h3>Pizzerias trouvées</h3>
+        <span id="resultCount"></span>
+      </div>
+      <div id="resultsList"><p class="empty">Recherchez une ville ou touchez « Autour de moi ».</p></div>
     </div>
 
-    <div id="screen-map" class="screen">
-      <div id="mapwrap">
-        <svg class="bgmap" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice">
-          <defs>
-            <pattern id="grid" width="8" height="8" patternUnits="userSpaceOnUse">
-              <path d="M 8 0 L 0 0 0 8" fill="none" stroke="#3A2C21" stroke-width="0.3"/>
-            </pattern>
-          </defs>
-          <rect width="100" height="100" fill="url(#grid)"/>
-          <path d="M0,50 Q25,30 50,52 T100,45" stroke="#3A2C21" stroke-width="1.4" fill="none"/>
-          <path d="M20,0 Q35,40 25,100" stroke="#3A2C21" stroke-width="1.2" fill="none"/>
-          <path d="M70,0 Q60,50 90,100" stroke="#3A2C21" stroke-width="1.2" fill="none"/>
-        </svg>
-        <div id="pins"></div>
-        <div id="mapcard"><div class="inner" id="mapcardInner"></div></div>
-      </div>
-    </div>
-
-    <div id="screen-favoris" class="screen">
-      <h2 style="font-weight:650; font-size:20px; color:var(--cream); margin:0 0 14px;">Vos favoris</h2>
-      <div class="card-list" id="favList"></div>
-    </div>
-
-    <div id="screen-profil" class="screen">
-      <div class="profile-top">
-        <div class="avatar"><svg viewBox="0 0 24 24" width="26" height="26"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></div>
-        <div>
-          <h2 style="font-weight:650; font-size:19px; color:var(--cream);">Vous</h2>
-          <p>Pizzaiolo explorateur</p>
-        </div>
-      </div>
-      <div class="stats-row">
-        <div class="stat"><div class="val" id="statAvis">0</div><div class="lbl">Avis</div></div>
-        <div class="stat"><div class="val" id="statFav">1</div><div class="lbl">Favoris</div></div>
-        <div class="stat"><div class="val" id="statPhotos">1</div><div class="lbl">Photos</div></div>
-      </div>
-      <div class="badge-row">
-        <svg viewBox="0 0 24 24" width="16" height="16"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
-        <span>Badge débloqué : <strong>Chasseur de cartes</strong> — 1er menu ajouté</span>
-      </div>
-
-      <div class="legend">
-        <h4>Les niveaux Fetta</h4>
-        <div class="legend-row">
-          <div class="legend-dot" style="background:var(--bronze);"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></svg></div>
-          <div class="legend-txt"><strong>À tester</strong><span>Une pizzeria solide qui mérite le détour — notée au moins 4.0.</span></div>
-        </div>
-        <div class="legend-row">
-          <div class="legend-dot" style="background:var(--argent);"><svg viewBox="0 0 24 24"><polygon points="12 2 15 9 22 9 16.5 14 18.5 21 12 17 5.5 21 7.5 14 2 9 9 9 12 2"/></svg></div>
-          <div class="legend-txt"><strong>Excellente</strong><span>Régulièrement citée comme un vrai coup de cœur par la communauté — 4.5+ et au moins 80 avis.</span></div>
-        </div>
-        <div class="legend-row">
-          <div class="legend-dot" style="background:var(--or);"><svg viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 17a2.5 2.5 0 0 0 2.5-2.5c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7.5 7.5 0 1 1-15 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5"/></svg></div>
-          <div class="legend-txt"><strong>Incontournable</strong><span>Le sommet : 4.8+ avec plus de 200 avis. Vous passez à côté, Fetta vous prévient.</span></div>
-        </div>
-      </div>
+    <div class="loading" id="loading" style="display:none;">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" stroke-dasharray="55" stroke-dashoffset="20"/></svg>
+      <span>Recherche des pizzerias…</span>
     </div>
 
     <!-- DETAIL -->
     <div id="detail">
       <div class="hero">
-        <img id="detailImg" src="" alt="">
-        <div class="circlebtn" id="detail-back"><svg viewBox="0 0 24 24" width="18" height="18"><polyline points="15 18 9 12 15 6"/></svg></div>
-        <div class="circlebtn" id="detail-fav"><svg viewBox="0 0 24 24" width="17" height="17"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8Z"/></svg></div>
+        <img id="d-img" src="" alt="">
+        <div class="circlebtn" id="d-back"><svg viewBox="0 0 24 24" width="18" height="18"><polyline points="15 18 9 12 15 6"/></svg></div>
+        <div class="circlebtn" id="d-fav"><svg viewBox="0 0 24 24" width="17" height="17"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8Z"/></svg></div>
         <div class="hero-text">
-          <div id="detailMedal"></div>
-          <h1 id="detailName"></h1>
+          <div id="d-medal"></div>
+          <h1 id="d-name"></h1>
           <div class="hero-meta">
-            <div class="stars" id="detailStars"></div>
-            <span id="detailRatingText"></span>
+            <div class="stars" id="d-stars"></div>
+            <span id="d-ratingtxt"></span>
           </div>
         </div>
       </div>
-      <div class="detail-tags" id="detailTags"></div>
-      <div class="detail-tabs">
-        <button class="dtab active" data-tab="menu">Menu</button>
-        <button class="dtab" data-tab="avis">Avis</button>
-        <button class="dtab" data-tab="infos">Infos</button>
-      </div>
-
-      <div class="dtab-panel active" id="panel-menu">
-        <p class="sig">Spécialité maison : <strong id="detailSignature"></strong></p>
-        <div class="grid2" id="menuPhotosGrid">
-          <button class="addmenu" id="addMenuBtn">
-            <svg viewBox="0 0 24 24" width="20" height="20"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2Z"/><circle cx="12" cy="13" r="4"/></svg>
-            Ajouter la carte
-          </button>
+      <div id="d-body">
+        <div class="info-item">
+          <svg viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+          <span id="d-address"></span>
         </div>
-        <input type="file" id="menuFileInput" accept="image/*" capture="environment" hidden>
-        <p class="subhead">Photos des pizzas</p>
-        <div class="grid3" id="pizzaPhotosGrid"></div>
-      </div>
+        <div class="info-item">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          <span id="d-hours"></span>
+        </div>
+        <div class="info-item" id="d-phone-row">
+          <svg viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3.1-8.7A2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.3 1.8.6 2.7a2 2 0 0 1-.4 2.1L8.1 9.7a16 16 0 0 0 6.2 6.2l1.2-1.2a2 2 0 0 1 2.1-.4c.9.3 1.8.5 2.7.6a2 2 0 0 1 1.7 2Z"/></svg>
+          <span id="d-phone"></span>
+        </div>
 
-      <div class="dtab-panel" id="panel-avis">
-        <button class="addreview-btn" id="toggleReviewForm">
-          <svg viewBox="0 0 24 24" width="16" height="16"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-          Laisser un avis
-        </button>
+        <div class="actions-row">
+          <a href="#" id="d-directions" target="_blank" class="btn-primary">
+            <svg viewBox="0 0 24 24"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg> Itinéraire
+          </a>
+          <a href="#" id="d-website" target="_blank" class="btn-secondary" style="display:none;">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15 15 0 0 1 0 20 15 15 0 0 1 0-20Z"/></svg> Site
+          </a>
+        </div>
+
+        <div class="subhead">Photos</div>
+        <div class="photo-strip" id="d-photos"></div>
+
+        <div class="subhead">Avis Google</div>
+        <div id="d-reviews"></div>
+
+        <button class="addreview-btn" id="toggleReviewForm">+ Laisser un avis dans Fetta</button>
         <div id="reviewform">
-          <input class="name" id="draftName" placeholder="Votre prénom" />
+          <input id="draftName" placeholder="Votre prénom" />
           <div class="stars lg" id="draftStars" style="margin-top:10px;"></div>
           <textarea id="draftText" placeholder="Votre avis sur la pâte, la garniture, l'accueil…"></textarea>
           <div class="form-actions">
@@ -429,507 +287,411 @@
             <button class="publish-btn" id="publishReviewBtn">Publier</button>
           </div>
         </div>
-        <div id="reviewsList"></div>
-      </div>
-
-      <div class="dtab-panel" id="panel-infos">
-        <div class="info-list">
-          <div class="info-item">
-            <svg viewBox="0 0 24 24" width="16" height="16"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
-            <span id="infoAddress"></span>
-          </div>
-          <div class="info-item">
-            <svg viewBox="0 0 24 24" width="16" height="16"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-            <span id="infoHours"></span>
-          </div>
-          <div class="info-item">
-            <svg viewBox="0 0 24 24" width="16" height="16"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3.1-8.7A2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.3 1.8.6 2.7a2 2 0 0 1-.4 2.1L8.1 9.7a16 16 0 0 0 6.2 6.2l1.2-1.2a2 2 0 0 1 2.1-.4c.9.3 1.8.5 2.7.6a2 2 0 0 1 1.7 2Z"/></svg>
-            <span id="infoPhone"></span>
-          </div>
-          <button class="route-btn">
-            <svg viewBox="0 0 24 24" width="16" height="16"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
-            Itinéraire
-          </button>
-        </div>
+        <div id="d-community-reviews"></div>
+        <p class="google-note">
+          Les données (nom, note, adresse, horaires, photos, avis Google) proviennent en direct de l'API Google Places.
+          Les avis « Fetta » que vous ajoutez sont propres à l'application et stockés sur cet appareil.
+        </p>
       </div>
     </div>
   </div>
+</div>
 
-  <!-- NAV -->
-  <div id="nav">
-    <button class="navitem active" data-screen="explore"><div class="navwedge"></div>
-      <svg viewBox="0 0 24 24" width="20" height="20"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-      <span>Explorer</span>
-    </button>
-    <button class="navitem" data-screen="map"><div class="navwedge"></div>
-      <svg viewBox="0 0 24 24" width="20" height="20"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
-      <span>Carte</span>
-    </button>
-    <button class="navitem" data-screen="favoris"><div class="navwedge"></div>
-      <svg viewBox="0 0 24 24" width="20" height="20"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8Z"/></svg>
-      <span>Favoris</span>
-    </button>
-    <button class="navitem" data-screen="profil"><div class="navwedge"></div>
-      <svg viewBox="0 0 24 24" width="20" height="20"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
-      <span>Profil</span>
-    </button>
+<div id="keyWarning">
+  <div class="box">
+    <h2>Clé API Google Maps requise</h2>
+    <p>Ce fichier est le vrai code de l'application. Pour qu'il affiche de vraies pizzerias, ouvre <code>fetta-real.html</code>, remplace <code>YOUR_GOOGLE_MAPS_API_KEY</code> par ta propre clé (Maps JavaScript API + Places API activées, facturation activée sur Google Cloud), puis recharge la page.</p>
+    <p>Astuce : restreins la clé par référent HTTP pour éviter les abus une fois en ligne.</p>
   </div>
 </div>
 
 <script>
-const TAGS = ["Napolitaine","Romaine","Sicilienne","Sans gluten","Au feu de bois","Ouvert maintenant"];
+const GOOGLE_MAPS_API_KEY = "YOUR_GOOGLE_MAPS_API_KEY"; // <-- remplace par ta clé Google Cloud
 
-/* Jeu de données de démarrage : dans une vraie version, ces fiches et leurs
-   coordonnées seraient importées automatiquement depuis un annuaire de
-   pizzerias (type Google Places / OpenStreetMap) au premier lancement,
-   avec une photo de couverture et 1-2 photos principales pré-remplies.
-   Les avis démarrent volontairement à 1-2 par établissement : c'est ensuite
-   la communauté qui enrichit tout le reste (photos de carte, avis, notes). */
-let pizzerias = [
-  { id:"p1", name:"Forno Antico", style:"Napolitaine", tags:["Napolitaine","Au feu de bois"], price:"€€",
-    rating:4.8, reviewCount:214, distanceKm:0.6, address:"12 Rue des Braises, Marseille",
-    hours:"12h–14h30 · 19h–22h30", phone:"04 91 00 00 00",
-    cover:"https://images.unsplash.com/photo-1548365328-9f547fb0953b?q=80&w=1200&auto=format&fit=crop",
-    photos:[
-      "https://images.unsplash.com/photo-1548365328-9f547fb0953b?q=80&w=800&auto=format&fit=crop",
-      "https://images.unsplash.com/photo-1594007654729-407eedc4be65?q=80&w=800&auto=format&fit=crop",
-      "https://images.unsplash.com/photo-1601924582970-9238bcb495d9?q=80&w=800&auto=format&fit=crop"
-    ],
-    menuPhotos:["https://images.unsplash.com/photo-1571066811602-716837d681de?q=80&w=800&auto=format&fit=crop"],
-    signature:"Marinara al basilico", x:62, y:38 },
-  { id:"p2", name:"Bella Fetta", style:"Romaine", tags:["Romaine","Sans gluten"], price:"€",
-    rating:4.5, reviewCount:132, distanceKm:1.1, address:"5 Avenue du Levant, Marseille",
-    hours:"11h30–23h", phone:"04 91 11 11 11",
-    cover:"https://images.unsplash.com/photo-1590947132387-155cc02f3212?q=80&w=1200&auto=format&fit=crop",
-    photos:[
-      "https://images.unsplash.com/photo-1590947132387-155cc02f3212?q=80&w=800&auto=format&fit=crop",
-      "https://images.unsplash.com/photo-1541745537411-b8046dc6d66c?q=80&w=800&auto=format&fit=crop"
-    ],
-    menuPhotos:[], signature:"Romana croccante", x:30, y:60 },
-  { id:"p3", name:"Nonna Rosa", style:"Sicilienne", tags:["Sicilienne"], price:"€€",
-    rating:4.9, reviewCount:341, distanceKm:1.8, address:"88 Cours Julien, Marseille",
-    hours:"12h–15h · 18h30–23h", phone:"04 91 22 22 22",
-    cover:"https://images.unsplash.com/photo-1534308983496-4fabb1a015ee?q=80&w=1200&auto=format&fit=crop",
-    photos:[
-      "https://images.unsplash.com/photo-1534308983496-4fabb1a015ee?q=80&w=800&auto=format&fit=crop",
-      "https://images.unsplash.com/photo-1548369937-47519962c11a?q=80&w=800&auto=format&fit=crop"
-    ],
-    menuPhotos:["https://images.unsplash.com/photo-1544025162-d76694265947?q=80&w=800&auto=format&fit=crop"],
-    signature:"Sfincione alla Rosa", x:78, y:72 },
-  { id:"p4", name:"Braise & Basilic", style:"Napolitaine", tags:["Napolitaine","Au feu de bois","Ouvert maintenant"], price:"€€€",
-    rating:4.6, reviewCount:98, distanceKm:2.4, address:"3 Place du Panier, Marseille",
-    hours:"19h–23h30", phone:"04 91 33 33 33",
-    cover:"https://images.unsplash.com/photo-1620374643809-dd0c22f7f61d?q=80&w=1200&auto=format&fit=crop",
-    photos:["https://images.unsplash.com/photo-1620374643809-dd0c22f7f61d?q=80&w=800&auto=format&fit=crop"],
-    menuPhotos:[], signature:"Bufala fumée", x:48, y:20 },
-  { id:"p5", name:"La Voûte", style:"Sicilienne", tags:["Sicilienne","Ouvert maintenant"], price:"€",
-    rating:4.3, reviewCount:54, distanceKm:1.4, address:"21 Rue Sainte, Marseille",
-    hours:"11h–15h · 18h–22h", phone:"04 91 44 44 44",
-    cover:"https://images.unsplash.com/photo-1513104890138-7c749659a591?q=80&w=1200&auto=format&fit=crop",
-    photos:["https://images.unsplash.com/photo-1513104890138-7c749659a591?q=80&w=800&auto=format&fit=crop"],
-    menuPhotos:[], signature:"Pala romana", x:20, y:35 },
-  { id:"p6", name:"Pizzeria del Porto", style:"Napolitaine", tags:["Napolitaine","Au feu de bois"], price:"€€",
-    rating:4.9, reviewCount:412, distanceKm:0.9, address:"2 Quai du Port, Marseille",
-    hours:"12h–14h · 19h–23h", phone:"04 91 55 55 55",
-    cover:"https://images.unsplash.com/photo-1600628421066-f6bda6a7b976?q=80&w=1200&auto=format&fit=crop",
-    photos:[
-      "https://images.unsplash.com/photo-1600628421066-f6bda6a7b976?q=80&w=800&auto=format&fit=crop",
-      "https://images.unsplash.com/photo-1593246049226-ded77bf90326?q=80&w=800&auto=format&fit=crop"
-    ],
-    menuPhotos:[], signature:"San Marzano DOP", x:15, y:22 },
-  { id:"p7", name:"Casa Mia", style:"Romaine", tags:["Romaine"], price:"€€",
-    rating:4.6, reviewCount:90, distanceKm:3.1, address:"40 Boulevard Longchamp, Marseille",
-    hours:"12h–14h30 · 19h–22h30", phone:"04 91 66 66 66",
-    cover:"https://images.unsplash.com/photo-1595854341625-f33ee10dbf94?q=80&w=1200&auto=format&fit=crop",
-    photos:["https://images.unsplash.com/photo-1595854341625-f33ee10dbf94?q=80&w=800&auto=format&fit=crop"],
-    menuPhotos:[], signature:"Diavola al taglio", x:85, y:52 },
-  { id:"p8", name:"Il Focolare", style:"Sicilienne", tags:["Sicilienne","Sans gluten"], price:"€",
-    rating:4.1, reviewCount:40, distanceKm:2.0, address:"9 Rue d'Aubagne, Marseille",
-    hours:"11h30–22h30", phone:"04 91 77 77 77",
-    cover:"https://images.unsplash.com/photo-1571407970349-bc81e7e96d47?q=80&w=1200&auto=format&fit=crop",
-    photos:["https://images.unsplash.com/photo-1571407970349-bc81e7e96d47?q=80&w=800&auto=format&fit=crop"],
-    menuPhotos:[], signature:"Norma al forno", x:55, y:82 },
-];
-
-let reviews = {
-  p1:[{id:"r1", user:"Léo M.", rating:5, text:"Pâte parfaite, croûte alvéolée, vraiment le meilleur four à bois du quartier.", photo:null}],
-  p2:[{id:"r3", user:"Yanis T.", rating:4, text:"Bonne option sans gluten, pâte fine et croustillante.", photo:null}],
-  p3:[{id:"r4", user:"Inès D.", rating:5, text:"Le sfincione est une tuerie, portions généreuses.", photo:null}],
-  p4:[{id:"r5", user:"Marc P.", rating:5, text:"La bufala fumée est incontournable, ambiance chaleureuse.", photo:null}],
-  p5:[{id:"r6", user:"Camille R.", rating:4, text:"Bonne pizza à la coupe, pratique pour un déjeuner rapide.", photo:null}],
-  p6:[{id:"r7", user:"Antoine B.", rating:5, text:"La meilleure de Marseille sans hésiter, tomates San Marzano au top.", photo:null}],
-  p7:[{id:"r8", user:"Julie F.", rating:4, text:"Très bonne diavola, un peu cher mais qualité au rendez-vous.", photo:null}],
-  p8:[{id:"r9", user:"Hugo L.", rating:4, text:"Bonne surprise pour une option sans gluten, croûte croustillante.", photo:null}],
-};
-
-let favorites = new Set(["p3"]);
+const TAGS = ["Ouvert maintenant", "Mieux notées", "Le plus proche"];
 let activeTags = [];
-let query = "";
-let currentDetailId = null;
-let selectedMapId = "p1";
+let map, placesService, geocoder, markers = [];
+let currentPlaceId = null;
+let currentPlace = null;
+let favorites = new Set(JSON.parse(localStorage.getItem("fetta_favorites") || "[]"));
+let communityReviews = JSON.parse(localStorage.getItem("fetta_reviews") || "{}");
 let draftRating = 5;
 let draftPhotoData = null;
-let toastTimer = null;
-let toastCycleIndex = 0;
 
-/* ---------- Système de prestige à 3 niveaux ---------- */
-function tierInfo(p){
-  if(p.rating >= 4.8 && p.reviewCount >= 200){
-    return { key:"or", label:"Incontournable", color:"var(--or)",
-      icon:`<svg viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 17a2.5 2.5 0 0 0 2.5-2.5c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7.5 7.5 0 1 1-15 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5"/></svg>` };
-  }
-  if(p.rating >= 4.5 && p.reviewCount >= 80){
-    return { key:"argent", label:"Excellente", color:"var(--argent)",
-      icon:`<svg viewBox="0 0 24 24"><polygon points="12 2 15 9 22 9 16.5 14 18.5 21 12 17 5.5 21 7.5 14 2 9 9 9 12 2"/></svg>` };
-  }
-  if(p.rating >= 4.0){
-    return { key:"bronze", label:"À tester", color:"var(--bronze)",
-      icon:`<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></svg>` };
-  }
-  return null;
-}
-function medalHTML(p, size){
-  const t = tierInfo(p);
-  if(!t) return "";
-  return `<div class="medal ${t.key}"><div class="dot">${t.icon}</div><span>${t.label}</span></div>`;
-}
-function heroMedalHTML(p){
-  const t = tierInfo(p);
-  if(!t) return "";
-  return `<div class="hero-medal"><div class="dot" style="background:${t.color};">${t.icon}</div><span style="color:${t.color};">${t.label}</span></div>`;
-}
+const DARK_MAP_STYLE = [
+  {elementType:"geometry", stylers:[{color:"#17110D"}]},
+  {elementType:"labels.text.stroke", stylers:[{color:"#17110D"}]},
+  {elementType:"labels.text.fill", stylers:[{color:"#B8A791"}]},
+  {featureType:"road", elementType:"geometry", stylers:[{color:"#2A1E16"}]},
+  {featureType:"road", elementType:"geometry.stroke", stylers:[{color:"#3A2C21"}]},
+  {featureType:"water", elementType:"geometry", stylers:[{color:"#0f1f24"}]},
+  {featureType:"poi", stylers:[{visibility:"off"}]},
+  {featureType:"transit", stylers:[{visibility:"off"}]},
+  {featureType:"administrative", elementType:"geometry", stylers:[{color:"#3A2C21"}]},
+];
 
-const flameSVG = `<svg class="flame" viewBox="0 0 24 24" width="12" height="12"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 17a2.5 2.5 0 0 0 2.5-2.5c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7.5 7.5 0 1 1-15 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5"/></svg>`;
+function saveFavorites(){ localStorage.setItem("fetta_favorites", JSON.stringify([...favorites])); }
+function saveReviews(){ localStorage.setItem("fetta_reviews", JSON.stringify(communityReviews)); }
 
 function starSVG(filled){
   return `<svg viewBox="0 0 24 24" ${filled ? 'fill="#E2461E" stroke="#E2461E"' : 'fill="none" stroke="#B8A791"'}><polygon points="12 2 15 9 22 9 16.5 14 18.5 21 12 17 5.5 21 7.5 14 2 9 9 9 12 2"/></svg>`;
 }
-function renderStars(container, value, size, onSelect){
-  container.innerHTML = "";
+function renderStars(el, value, onSelect){
+  el.innerHTML = "";
   for(let s=1; s<=5; s++){
     const span = document.createElement("span");
-    span.innerHTML = starSVG(s <= value);
-    if(onSelect){
-      span.style.cursor = "pointer";
-      span.addEventListener("click", () => onSelect(s));
-    }
-    container.appendChild(span);
+    span.innerHTML = starSVG(s <= Math.round(value));
+    if(onSelect){ span.style.cursor="pointer"; span.addEventListener("click", ()=>onSelect(s)); }
+    el.appendChild(span);
   }
 }
 
-function tagChipsHTML(){
-  return TAGS.map(t => `<button class="chip ${activeTags.includes(t)?'active':''}" data-tag="${t}">${t}</button>`).join("");
+/* Système de prestige à 3 niveaux, calculé sur les vraies données Google */
+function tierInfo(rating, count){
+  if(!rating || !count) return null;
+  if(rating >= 4.8 && count >= 200) return {key:"or", label:"Incontournable", icon:`<svg viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 17a2.5 2.5 0 0 0 2.5-2.5c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7.5 7.5 0 1 1-15 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5"/></svg>`};
+  if(rating >= 4.5 && count >= 80) return {key:"argent", label:"Excellente", icon:`<svg viewBox="0 0 24 24"><polygon points="12 2 15 9 22 9 16.5 14 18.5 21 12 17 5.5 21 7.5 14 2 9 9 9 12 2"/></svg>`};
+  if(rating >= 4.0) return {key:"bronze", label:"À tester", icon:`<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></svg>`};
+  return null;
+}
+function medalHTML(rating, count){
+  const t = tierInfo(rating, count);
+  if(!t) return "";
+  return `<div class="medal ${t.key}"><div class="dot">${t.icon}</div><span>${t.label}</span></div>`;
 }
 
-function pcardHTML(p, isFav){
-  return `
-  <div class="pcard" data-id="${p.id}">
-    <div class="cover">
-      <img src="${p.cover}" alt="${p.name}">
-      <div class="badge-pos"><div class="wedge"><span>${p.rating.toFixed(1)}</span></div></div>
-      <div class="favbtn ${isFav?'active':''}" data-fav="${p.id}">
-        <svg viewBox="0 0 24 24" width="16" height="16"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8Z"/></svg>
-      </div>
-      ${medalHTML(p)}
-    </div>
-    <div class="info">
-      <div class="toprow"><h3>${p.name}</h3><span class="price">${p.price}</span></div>
-      <p class="meta">${p.style} · ${p.distanceKm} km · ${p.reviewCount} avis</p>
-      <div class="tags-row">${p.tags.map(t=>`<span class="tag-pill">${t}</span>`).join("")}</div>
-    </div>
-  </div>`;
+function markerIcon(rating, count, selected){
+  const t = tierInfo(rating, count);
+  const color = t ? (t.key==="or" ? "#E8B84B" : t.key==="argent" ? "#C7CDD6" : "#C08552") : "#E2461E";
+  const size = selected ? 42 : 34;
+  const svg = `
+    <svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 40 40">
+      <path d="M20 2 L36 34 L4 34 Z" fill="${color}" stroke="#17110D" stroke-width="1.5"/>
+      <text x="20" y="28" font-family="Work Sans, sans-serif" font-size="11" font-weight="700" fill="#17110D" text-anchor="middle">${rating ? rating.toFixed(1) : "?"}</text>
+    </svg>`;
+  return {
+    url: "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg),
+    scaledSize: new google.maps.Size(size, size),
+    anchor: new google.maps.Point(size/2, size),
+  };
 }
 
-function filteredPizzerias(){
-  return pizzerias.filter(p => {
-    const q = query.toLowerCase();
-    const matchesQuery = p.name.toLowerCase().includes(q) || p.style.toLowerCase().includes(q);
-    const matchesTags = activeTags.every(t => p.tags.includes(t));
-    return matchesQuery && matchesTags;
+function setStatus(msg, isError){
+  const el = document.getElementById("status");
+  el.textContent = msg || "";
+  el.classList.toggle("error", !!isError);
+}
+function setLoading(v){ document.getElementById("loading").style.display = v ? "flex" : "none"; }
+
+/* ---------- INIT MAP ---------- */
+function initMap(){
+  const defaultCenter = { lat: 48.8566, lng: 2.3522 }; // Paris par défaut
+  map = new google.maps.Map(document.getElementById("map"), {
+    center: defaultCenter,
+    zoom: 13,
+    styles: DARK_MAP_STYLE,
+    disableDefaultUI: true,
+    zoomControl: true,
   });
-}
+  placesService = new google.maps.places.PlacesService(map);
+  geocoder = new google.maps.Geocoder();
 
-function renderExplore(){
-  const list = filteredPizzerias();
-  const el = document.getElementById("exploreList");
-  el.innerHTML = list.length ? list.map(p => pcardHTML(p, favorites.has(p.id))).join("") : `<p class="empty">Aucune pizzeria ne correspond. Essayez d'autres filtres.</p>`;
-  bindCardEvents(el);
-}
+  renderTags();
 
-function renderFavoris(){
-  const list = pizzerias.filter(p => favorites.has(p.id));
-  const el = document.getElementById("favList");
-  el.innerHTML = list.length ? list.map(p => pcardHTML(p, true)).join("") : `<p class="empty">Touchez le cœur sur une pizzeria pour la retrouver ici.</p>`;
-  bindCardEvents(el);
-}
+  navigator.geolocation && navigator.geolocation.getCurrentPosition(
+    (pos) => {
+      const loc = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+      map.setCenter(loc);
+      searchNearby(loc);
+    },
+    () => { searchNearby(defaultCenter); },
+    { timeout: 5000 }
+  );
 
-function bindCardEvents(container){
-  container.querySelectorAll(".pcard").forEach(card => {
-    card.addEventListener("click", (e) => {
-      if(e.target.closest("[data-fav]")) return;
-      openDetail(card.dataset.id);
+  document.getElementById("locateBtn").addEventListener("click", () => {
+    setStatus("Localisation en cours…");
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const loc = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+        map.panTo(loc); map.setZoom(14);
+        searchNearby(loc);
+        setStatus("");
+      },
+      () => setStatus("Impossible d'obtenir votre position — autorisez la géolocalisation.", true)
+    );
+  });
+
+  document.getElementById("citySearch").addEventListener("keydown", (e) => {
+    if(e.key !== "Enter") return;
+    const q = e.target.value.trim();
+    if(!q) return;
+    setLoading(true);
+    geocoder.geocode({ address: q }, (results, status) => {
+      if(status === "OK" && results[0]){
+        const loc = results[0].geometry.location;
+        map.panTo(loc); map.setZoom(14);
+        searchNearby({ lat: loc.lat(), lng: loc.lng() });
+      } else {
+        setLoading(false);
+        setStatus("Adresse introuvable, essayez une autre formulation.", true);
+      }
     });
   });
-  container.querySelectorAll("[data-fav]").forEach(btn => {
-    btn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      toggleFav(btn.dataset.fav);
-    });
-  });
-}
-
-function toggleFav(id){
-  favorites.has(id) ? favorites.delete(id) : favorites.add(id);
-  renderExplore();
-  renderFavoris();
-  renderProfil();
-  if(currentDetailId === id) updateDetailFavBtn();
-  renderMapCard();
 }
 
 function renderTags(){
-  document.getElementById("tagRow").innerHTML = tagChipsHTML();
+  document.getElementById("tagRow").innerHTML = TAGS.map(t =>
+    `<button class="chip ${activeTags.includes(t)?'active':''}" data-tag="${t}">${t}</button>`).join("");
   document.querySelectorAll(".chip").forEach(chip => {
     chip.addEventListener("click", () => {
       const t = chip.dataset.tag;
       activeTags.includes(t) ? activeTags = activeTags.filter(x=>x!==t) : activeTags.push(t);
       renderTags();
-      renderExplore();
+      renderResultsList(lastResults || []);
     });
   });
 }
 
-function renderMapPins(){
-  const pinsEl = document.getElementById("pins");
-  pinsEl.innerHTML = pizzerias.map(p => {
-    const t = tierInfo(p);
-    const ring = t ? `<div class="ring" style="border-color:${t.color};"></div>` : "";
+let lastResults = [];
+let lastCenter = null;
+
+function searchNearby(loc){
+  lastCenter = loc;
+  setLoading(true);
+  setStatus("");
+  const request = {
+    location: loc,
+    radius: 3000,
+    keyword: "pizza",
+    type: "restaurant",
+  };
+  placesService.nearbySearch(request, (results, status) => {
+    setLoading(false);
+    if(status !== google.maps.places.PlacesServiceStatus.OK || !results){
+      setStatus("Aucune pizzeria trouvée dans ce secteur, ou requête refusée (vérifie la clé API / facturation).", true);
+      lastResults = [];
+      renderResultsList([]);
+      clearMarkers();
+      return;
+    }
+    lastResults = results;
+    renderMarkers(results);
+    renderResultsList(results);
+  });
+}
+
+function clearMarkers(){ markers.forEach(m => m.setMap(null)); markers = []; }
+
+function renderMarkers(results){
+  clearMarkers();
+  results.forEach(r => {
+    const marker = new google.maps.Marker({
+      position: r.geometry.location,
+      map,
+      icon: markerIcon(r.rating, r.user_ratings_total, r.place_id === currentPlaceId),
+      title: r.name,
+    });
+    marker.addListener("click", () => openDetail(r.place_id));
+    markers.push(marker);
+  });
+}
+
+function filteredResults(){
+  let list = [...lastResults];
+  if(activeTags.includes("Ouvert maintenant")) list = list.filter(r => r.opening_hours && r.opening_hours.open_now);
+  if(activeTags.includes("Mieux notées")) list = list.slice().sort((a,b)=>(b.rating||0)-(a.rating||0));
+  if(activeTags.includes("Le plus proche") && lastCenter){
+    list = list.slice().sort((a,b) => {
+      const da = google.maps.geometry ? 0 : 0;
+      return 0; // tri de base déjà par pertinence Google ; à affiner avec Distance Matrix si besoin
+    });
+  }
+  return list;
+}
+
+function renderResultsList(results){
+  const list = filteredResults();
+  document.getElementById("resultCount").textContent = list.length ? `${list.length} trouvées` : "";
+  const el = document.getElementById("resultsList");
+  if(!list.length){
+    el.innerHTML = `<p class="empty">Aucun résultat pour ce secteur / ces filtres.</p>`;
+    return;
+  }
+  el.innerHTML = list.map(r => {
+    const photo = r.photos && r.photos[0] ? r.photos[0].getUrl({maxWidth:150, maxHeight:150}) : "";
+    const isFav = favorites.has(r.place_id);
     return `
-    <button class="pin ${p.id===selectedMapId?'selected':''}" data-id="${p.id}" style="left:${p.x}%; top:${p.y}%;">
-      <div class="wedge">${flameSVG}${ring}</div>
-    </button>`;
+    <div class="rcard" data-id="${r.place_id}">
+      ${photo ? `<img src="${photo}" alt="${r.name}">` : `<div style="width:64px;height:64px;border-radius:10px;background:var(--bg);"></div>`}
+      <div class="rc-info">
+        <h4>${r.name}</h4>
+        <p>${r.vicinity || ""}</p>
+        <div class="stars" id="stars-${r.place_id}"></div>
+        ${medalHTML(r.rating, r.user_ratings_total)}
+      </div>
+      <div class="rc-fav ${isFav?'active':''}" data-fav="${r.place_id}">
+        <svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8Z"/></svg>
+      </div>
+    </div>`;
   }).join("");
-  pinsEl.querySelectorAll(".pin").forEach(pin => {
-    pin.addEventListener("click", () => {
-      selectedMapId = pin.dataset.id;
-      renderMapPins();
-      renderMapCard();
+  list.forEach(r => { const s = document.getElementById(`stars-${r.place_id}`); if(s) renderStars(s, r.rating || 0); });
+
+  el.querySelectorAll(".rcard").forEach(card => {
+    card.addEventListener("click", (e) => {
+      if(e.target.closest("[data-fav]")) return;
+      openDetail(card.dataset.id);
     });
+  });
+  el.querySelectorAll("[data-fav]").forEach(btn => {
+    btn.addEventListener("click", (e) => { e.stopPropagation(); toggleFav(btn.dataset.fav); });
   });
 }
 
-function renderMapCard(){
-  const p = pizzerias.find(x => x.id === selectedMapId);
-  const mapcard = document.getElementById("mapcard");
-  if(!p){ mapcard.style.display = "none"; return; }
-  mapcard.style.display = "block";
-  document.getElementById("mapcardInner").innerHTML = `
-    <img src="${p.cover}" alt="${p.name}">
-    <div style="flex:1;">
-      <h4>${p.name}</h4>
-      <p>${p.style} · ${p.distanceKm} km</p>
-      <div class="stars sm" id="mapStarsTmp"></div>
-    </div>`;
-  renderStars(document.getElementById("mapStarsTmp"), Math.round(p.rating), 11);
-  document.getElementById("mapcardInner").addEventListener("click", () => openDetail(p.id));
+function toggleFav(placeId){
+  favorites.has(placeId) ? favorites.delete(placeId) : favorites.add(placeId);
+  saveFavorites();
+  renderResultsList(lastResults);
+  if(currentPlaceId === placeId) updateDetailFavBtn();
+  renderMarkers(lastResults);
 }
 
-function renderProfil(){
-  const myReviews = Object.values(reviews).flat().filter(r => r.user === "Vous" || r.mine).length;
-  document.getElementById("statAvis").textContent = myReviews;
-  document.getElementById("statFav").textContent = favorites.size;
-  document.getElementById("statPhotos").textContent = pizzerias.reduce((n,p)=>n+p.menuPhotos.length,0);
-}
-
-/* ---------- Notification de proximité ---------- */
-function nearbyEligible(){
-  return pizzerias.filter(p => tierInfo(p) && (tierInfo(p).key === "or" || tierInfo(p).key === "argent"));
-}
-function showProximityToast(p){
-  const t = tierInfo(p);
-  document.getElementById("toastImg").src = p.cover;
-  const lbl = document.getElementById("toastLbl");
-  lbl.textContent = `À proximité · ${t.label}`;
-  lbl.style.color = t.color;
-  document.getElementById("toastName").textContent = p.name;
-  document.getElementById("toastSub").textContent = t.key === "or"
-    ? "Une pizzeria à ne surtout pas manquer."
-    : "Un vrai coup de cœur de la communauté.";
-  const toast = document.getElementById("toast");
-  toast.classList.add("show");
-  toast.onclick = () => { toast.classList.remove("show"); openDetail(p.id); };
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => toast.classList.remove("show"), 6000);
-}
-document.getElementById("toastClose").addEventListener("click", (e) => {
-  e.stopPropagation();
-  document.getElementById("toast").classList.remove("show");
-  clearTimeout(toastTimer);
-});
-document.getElementById("bellBtn").addEventListener("click", () => {
-  const pool = nearbyEligible();
-  if(!pool.length) return;
-  const p = pool[toastCycleIndex % pool.length];
-  toastCycleIndex++;
-  showProximityToast(p);
+document.getElementById("sheetHandle").addEventListener("click", () => {
+  document.getElementById("sheet").classList.toggle("expanded");
 });
 
 /* ---------- DETAIL ---------- */
-function openDetail(id){
-  currentDetailId = id;
-  const p = pizzerias.find(x => x.id === id);
-  document.getElementById("detailImg").src = p.cover;
-  document.getElementById("detailName").textContent = p.name;
-  document.getElementById("detailRatingText").textContent = `${p.rating.toFixed(1)} · ${p.reviewCount} avis`;
-  document.getElementById("detailMedal").innerHTML = heroMedalHTML(p);
-  renderStars(document.getElementById("detailStars"), Math.round(p.rating), 14);
-  document.getElementById("detailTags").innerHTML = p.tags.map(t=>`<span class="tag-pill">${t}</span>`).join("");
-  document.getElementById("detailSignature").textContent = p.signature;
-  document.getElementById("infoAddress").textContent = p.address;
-  document.getElementById("infoHours").textContent = p.hours;
-  document.getElementById("infoPhone").textContent = p.phone;
+function openDetail(placeId){
+  currentPlaceId = placeId;
+  setLoading(true);
+  placesService.getDetails({
+    placeId,
+    fields: ["name","rating","user_ratings_total","formatted_address","formatted_phone_number",
+             "opening_hours","photos","reviews","website","url","geometry","price_level"],
+  }, (place, status) => {
+    setLoading(false);
+    if(status !== google.maps.places.PlacesServiceStatus.OK){
+      setStatus("Impossible de charger cette pizzeria.", true);
+      return;
+    }
+    currentPlace = place;
+    renderDetail(place, placeId);
+  });
+}
+
+function renderDetail(place, placeId){
+  const cover = place.photos && place.photos[0] ? place.photos[0].getUrl({maxWidth:800}) : "";
+  document.getElementById("d-img").src = cover;
+  document.getElementById("d-name").textContent = place.name;
+  document.getElementById("d-medal").innerHTML = medalHTML(place.rating, place.user_ratings_total);
+  renderStars(document.getElementById("d-stars"), place.rating || 0);
+  document.getElementById("d-ratingtxt").textContent = place.rating
+    ? `${place.rating.toFixed(1)} · ${place.user_ratings_total || 0} avis Google` : "Pas encore noté";
+  document.getElementById("d-address").textContent = place.formatted_address || "Adresse non disponible";
+  document.getElementById("d-hours").textContent = place.opening_hours
+    ? (place.opening_hours.weekday_text ? place.opening_hours.weekday_text.join(" · ") : (place.opening_hours.open_now ? "Ouvert maintenant" : "Fermé actuellement"))
+    : "Horaires non disponibles";
+  document.getElementById("d-phone").textContent = place.formatted_phone_number || "Non renseigné";
+
+  const dirEl = document.getElementById("d-directions");
+  dirEl.href = place.url || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place.name + " " + (place.formatted_address||""))}`;
+  const webEl = document.getElementById("d-website");
+  if(place.website){ webEl.style.display = "flex"; webEl.href = place.website; } else { webEl.style.display = "none"; }
+
+  const photosEl = document.getElementById("d-photos");
+  photosEl.innerHTML = (place.photos || []).slice(0,8).map(p => `<img src="${p.getUrl({maxWidth:300})}" alt="photo">`).join("") || `<p class="empty">Pas encore de photo.</p>`;
+
+  const reviewsEl = document.getElementById("d-reviews");
+  reviewsEl.innerHTML = (place.reviews || []).slice(0,5).map(r => `
+    <div class="review">
+      <div class="toprow"><span>${r.author_name}</span><div class="stars" id="gr-${r.time}"></div></div>
+      <p>${(r.text||"").slice(0,400)}</p>
+    </div>`).join("") || `<p class="empty">Pas encore d'avis Google.</p>`;
+  (place.reviews || []).slice(0,5).forEach(r => { const s = document.getElementById(`gr-${r.time}`); if(s) renderStars(s, r.rating); });
+
   updateDetailFavBtn();
-  renderMenuPanel(p);
-  renderReviewsPanel(p);
-  switchDetailTab("menu");
+  renderCommunityReviews(placeId);
+  document.getElementById("reviewform").style.display = "none";
   document.getElementById("detail").classList.add("active");
 }
 
 function updateDetailFavBtn(){
-  const btn = document.getElementById("detail-fav");
-  btn.classList.toggle("active", favorites.has(currentDetailId));
+  document.getElementById("d-fav").classList.toggle("active", favorites.has(currentPlaceId));
 }
+document.getElementById("d-fav").addEventListener("click", () => toggleFav(currentPlaceId));
+document.getElementById("d-back").addEventListener("click", () => document.getElementById("detail").classList.remove("active"));
 
-function renderMenuPanel(p){
-  const grid = document.getElementById("menuPhotosGrid");
-  grid.innerHTML = p.menuPhotos.map(m => `<img src="${m}" alt="menu">`).join("") + `
-    <button class="addmenu" id="addMenuBtn">
-      <svg viewBox="0 0 24 24" width="20" height="20"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2Z"/><circle cx="12" cy="13" r="4"/></svg>
-      Ajouter la carte
-    </button>`;
-  document.getElementById("addMenuBtn").addEventListener("click", () => document.getElementById("menuFileInput").click());
-  document.getElementById("pizzaPhotosGrid").innerHTML = p.photos.map(ph => `<img src="${ph}" alt="pizza">`).join("");
-}
-
-document.getElementById("menuFileInput").addEventListener("change", (e) => {
-  const file = e.target.files[0];
-  if(!file) return;
-  const reader = new FileReader();
-  reader.onload = () => {
-    const p = pizzerias.find(x => x.id === currentDetailId);
-    p.menuPhotos.unshift(reader.result);
-    renderMenuPanel(p);
-    renderProfil();
-  };
-  reader.readAsDataURL(file);
-});
-
-function renderReviewsPanel(p){
-  const list = reviews[p.id] || [];
-  document.getElementById("reviewsList").innerHTML = list.map(r => `
+function renderCommunityReviews(placeId){
+  const list = communityReviews[placeId] || [];
+  const el = document.getElementById("d-community-reviews");
+  if(!list.length){ el.innerHTML = ""; return; }
+  el.innerHTML = `<div class="subhead">Avis Fetta (communauté locale)</div>` + list.map(r => `
     <div class="review">
-      <div class="toprow"><span>${r.user}</span><div class="stars sm" id="stars-${r.id}"></div></div>
+      <div class="toprow"><span>${r.user}</span><div class="stars" id="cr-${r.id}"></div></div>
       <p>${r.text}</p>
-      ${r.photo ? `<img src="${r.photo}" alt="avis">` : ""}
-    </div>
-  `).join("");
-  list.forEach(r => renderStars(document.getElementById(`stars-${r.id}`), r.rating, 11));
+      ${r.photo ? `<img src="${r.photo}" style="margin-top:8px; width:90px; height:90px; object-fit:cover; border-radius:10px;">` : ""}
+    </div>`).join("");
+  list.forEach(r => renderStars(document.getElementById(`cr-${r.id}`), r.rating));
 }
 
-function switchDetailTab(tab){
-  document.querySelectorAll(".dtab").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
-  document.querySelectorAll(".dtab-panel").forEach(p => p.classList.toggle("active", p.id === `panel-${tab}`));
-}
-document.querySelectorAll(".dtab").forEach(b => b.addEventListener("click", () => switchDetailTab(b.dataset.tab)));
-
-document.getElementById("detail-back").addEventListener("click", () => {
-  document.getElementById("detail").classList.remove("active");
-  document.getElementById("reviewform").style.display = "none";
-});
-document.getElementById("detail-fav").addEventListener("click", () => toggleFav(currentDetailId));
-
-/* review form */
 function bindDraftStars(){
-  renderStars(document.getElementById("draftStars"), draftRating, 22, (v) => {
-    draftRating = v;
-    bindDraftStars();
-  });
+  renderStars(document.getElementById("draftStars"), draftRating, (v) => { draftRating = v; bindDraftStars(); });
 }
 bindDraftStars();
-
 document.getElementById("toggleReviewForm").addEventListener("click", () => {
-  const form = document.getElementById("reviewform");
-  form.style.display = form.style.display === "block" ? "none" : "block";
+  const f = document.getElementById("reviewform");
+  f.style.display = f.style.display === "block" ? "none" : "block";
 });
 document.getElementById("draftPhotoBtn").addEventListener("click", () => document.getElementById("draftFileInput").click());
 document.getElementById("draftFileInput").addEventListener("change", (e) => {
-  const file = e.target.files[0];
-  if(!file) return;
+  const file = e.target.files[0]; if(!file) return;
   const reader = new FileReader();
-  reader.onload = () => {
-    draftPhotoData = reader.result;
-    document.getElementById("draftPhotoLabel").textContent = "Photo ajoutée";
-  };
+  reader.onload = () => { draftPhotoData = reader.result; document.getElementById("draftPhotoLabel").textContent = "Photo ajoutée"; };
   reader.readAsDataURL(file);
 });
 document.getElementById("publishReviewBtn").addEventListener("click", () => {
   const text = document.getElementById("draftText").value.trim();
-  if(!text) return;
+  if(!text || !currentPlaceId) return;
   const name = document.getElementById("draftName").value.trim() || "Vous";
-  const p = pizzerias.find(x => x.id === currentDetailId);
-  const review = { id:"r"+Date.now(), user:name, rating:draftRating, text, photo:draftPhotoData, mine:true };
-  reviews[p.id] = [review, ...(reviews[p.id]||[])];
-  p.reviewCount += 1;
-  p.rating = Number((( p.rating*(p.reviewCount-1) + review.rating) / p.reviewCount).toFixed(2));
+  const review = { id: "r"+Date.now(), user: name, rating: draftRating, text, photo: draftPhotoData };
+  communityReviews[currentPlaceId] = [review, ...(communityReviews[currentPlaceId]||[])];
+  saveReviews();
   document.getElementById("draftText").value = "";
   document.getElementById("draftName").value = "";
-  draftPhotoData = null;
-  draftRating = 5;
+  draftPhotoData = null; draftRating = 5;
   document.getElementById("draftPhotoLabel").textContent = "Ajouter une photo";
   bindDraftStars();
   document.getElementById("reviewform").style.display = "none";
-  renderReviewsPanel(p);
-  document.getElementById("detailMedal").innerHTML = heroMedalHTML(p);
-  renderStars(document.getElementById("detailStars"), Math.round(p.rating), 14);
-  document.getElementById("detailRatingText").textContent = `${p.rating.toFixed(1)} · ${p.reviewCount} avis`;
-  renderExplore();
-  renderFavoris();
-  renderProfil();
-  renderMapPins();
+  renderCommunityReviews(currentPlaceId);
 });
 
-/* ---------- NAV / SCREENS ---------- */
-function switchScreen(name){
-  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
-  document.getElementById(`screen-${name}`).classList.add("active");
-  document.querySelectorAll(".navitem").forEach(b => b.classList.toggle("active", b.dataset.screen === name));
-  document.getElementById("header").classList.toggle("map-mode", name === "map");
-  const showSearch = name === "explore";
-  document.querySelector(".searchbar").style.display = showSearch ? "flex" : "none";
-  document.getElementById("tagRow").style.display = showSearch ? "flex" : "none";
+document.getElementById("favToggleBtn").addEventListener("click", () => {
+  if(!lastResults.length){ setStatus("Faites d'abord une recherche."); return; }
+  const favResults = lastResults.filter(r => favorites.has(r.place_id));
+  document.getElementById("resultCount").textContent = `${favResults.length} favoris ici`;
+  const el = document.getElementById("resultsList");
+  if(!favResults.length){
+    el.innerHTML = `<p class="empty">Aucun favori dans ce secteur. Vos favoris sont sauvegardés partout où vous les avez ajoutés.</p>`;
+  } else {
+    renderResultsListFromArray(favResults);
+  }
+  document.getElementById("sheet").classList.add("expanded");
+});
+function renderResultsListFromArray(arr){
+  const saved = lastResults; lastResults = arr; renderResultsList(arr); lastResults = saved;
 }
-document.querySelectorAll(".navitem").forEach(btn => {
-  btn.addEventListener("click", () => switchScreen(btn.dataset.screen));
+
+/* Avertissement clé API */
+window.addEventListener("load", () => {
+  if(!GOOGLE_MAPS_API_KEY || GOOGLE_MAPS_API_KEY === "YOUR_GOOGLE_MAPS_API_KEY"){
+    document.getElementById("keyWarning").style.display = "flex";
+    return;
+  }
+  const script = document.createElement("script");
+  script.src = `https://maps.googleapis.com/maps/api/js?key=${GOOGLE_MAPS_API_KEY}&libraries=places&callback=initMap`;
+  script.defer = true;
+  script.onerror = () => setStatus("Impossible de charger l'API Google Maps — vérifie la clé et la connexion.", true);
+  document.head.appendChild(script);
 });
-
-document.getElementById("searchInput").addEventListener("input", (e) => {
-  query = e.target.value;
-  renderExplore();
-});
-
-/* ---------- INIT ---------- */
-renderTags();
-renderExplore();
-renderFavoris();
-renderProfil();
-renderMapPins();
-renderMapCard();
-
-/* notification de proximité simulée au lancement (démo) */
-setTimeout(() => {
-  const pool = nearbyEligible();
-  if(pool.length) showProximityToast(pool[0]);
-}, 2200);
 </script>
 </body>
 </html>
