@@ -11,6 +11,7 @@
 <title>Fetta — Trouvez la meilleure pizza</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,650;0,9..144,800;1,9..144,600&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
 <style>
   :root{
     --bg:#17110D; --bg-elevated:#211812; --surface:#2A1E16;
@@ -20,64 +21,37 @@
   }
   *{box-sizing:border-box;}
   html,body{height:100%;}
-  body{
-    margin:0; background:var(--bg); font-family:'Work Sans',sans-serif;
-    color:var(--cream); overflow:hidden;
-  }
+  body{margin:0; background:var(--bg); font-family:'Work Sans',sans-serif; color:var(--cream); overflow:hidden;}
   #app{position:fixed; inset:0; display:flex; flex-direction:column;}
   h1,h2,h3,h4{font-family:'Fraunces',serif; margin:0;}
   .logo{font-family:'Fraunces',serif; font-weight:800; font-size:22px; color:var(--cream);}
   .logo span{color:var(--tomato);}
 
-  /* header */
   #header{padding:14px 16px 10px; background:var(--bg); position:relative; z-index:6;}
   .row{display:flex; align-items:center; justify-content:space-between; gap:10px;}
   .headerRight{display:flex; align-items:center; gap:8px;}
-  .iconbtn{
-    background:var(--surface); border:1px solid var(--line); border-radius:50%;
-    width:34px; height:34px; display:flex; align-items:center; justify-content:center; cursor:pointer; flex-shrink:0;
-  }
+  .iconbtn{background:var(--surface); border:1px solid var(--line); border-radius:50%; width:34px; height:34px; display:flex; align-items:center; justify-content:center; cursor:pointer; flex-shrink:0;}
   .iconbtn svg{stroke:var(--tomato); width:16px; height:16px;}
-  .searchbar{
-    display:flex; align-items:center; gap:8px; background:var(--surface);
-    border:1px solid var(--line); border-radius:12px; padding:10px 12px; margin-top:12px;
-  }
-  .searchbar input{
-    background:none; border:none; outline:none; color:var(--cream);
-    font-family:'Work Sans'; font-size:14px; flex:1;
-  }
+  .searchbar{display:flex; align-items:center; gap:8px; background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:10px 12px; margin-top:12px;}
+  .searchbar input{background:none; border:none; outline:none; color:var(--cream); font-family:'Work Sans'; font-size:14px; flex:1;}
   .searchbar input::placeholder{color:var(--text-muted);}
   .tags{display:flex; gap:8px; overflow-x:auto; margin-top:10px; padding-bottom:2px;}
   .tags::-webkit-scrollbar{display:none;}
-  .chip{
-    flex-shrink:0; padding:6px 12px; border-radius:999px; border:1px solid var(--line);
-    background:transparent; color:var(--text-muted); font-family:'Work Sans'; font-size:12.5px;
-    font-weight:500; white-space:nowrap; cursor:pointer;
-  }
+  .chip{flex-shrink:0; padding:6px 12px; border-radius:999px; border:1px solid var(--line); background:transparent; color:var(--text-muted); font-family:'Work Sans'; font-size:12.5px; font-weight:500; white-space:nowrap; cursor:pointer;}
   .chip.active{background:var(--tomato); border-color:var(--tomato); color:var(--cream);}
-
-  /* status / errors */
   #status{padding:0 16px; font-size:12.5px; color:var(--text-muted); min-height:0;}
   #status.error{color:#e88a6f;}
 
-  /* main layout */
   #main{flex:1; position:relative; min-height:0;}
-  #map{position:absolute; inset:0;}
-  #locateBtn{
-    position:absolute; right:14px; bottom:14px; z-index:5;
-    background:var(--tomato); color:var(--cream); border:none; border-radius:999px;
-    padding:11px 16px; font-family:'Work Sans'; font-weight:600; font-size:13px; cursor:pointer;
-    display:flex; align-items:center; gap:7px; box-shadow:0 6px 18px rgba(0,0,0,0.4);
-  }
+  #map{position:absolute; inset:0; background:var(--bg-elevated);}
+  .leaflet-control-attribution{background:rgba(23,17,13,0.75) !important; color:var(--text-muted) !important; font-size:9px !important;}
+  .leaflet-control-attribution a{color:var(--text-muted) !important;}
+  .leaflet-control-zoom a{background:var(--surface) !important; color:var(--cream) !important; border-color:var(--line) !important;}
+
+  #locateBtn{position:absolute; right:14px; bottom:14px; z-index:5; background:var(--tomato); color:var(--cream); border:none; border-radius:999px; padding:11px 16px; font-family:'Work Sans'; font-weight:600; font-size:13px; cursor:pointer; display:flex; align-items:center; gap:7px; box-shadow:0 6px 18px rgba(0,0,0,0.4);}
   #locateBtn svg{stroke:var(--cream); width:15px; height:15px;}
 
-  /* results list (bottom sheet) */
-  #sheet{
-    position:absolute; left:0; right:0; bottom:0; z-index:4;
-    background:var(--bg-elevated); border-top:1px solid var(--line);
-    border-radius:20px 20px 0 0; max-height:44%; display:flex; flex-direction:column;
-    transition:max-height .2s ease;
-  }
+  #sheet{position:absolute; left:0; right:0; bottom:0; z-index:4; background:var(--bg-elevated); border-top:1px solid var(--line); border-radius:20px 20px 0 0; max-height:44%; display:flex; flex-direction:column; transition:max-height .2s ease;}
   #sheet.expanded{max-height:78%;}
   #sheetHandle{display:flex; justify-content:center; padding:8px 0 4px; cursor:pointer;}
   #sheetHandle span{width:36px; height:4px; border-radius:999px; background:var(--line);}
@@ -104,17 +78,15 @@
   .medal.bronze{background:rgba(192,133,82,.15);} .medal.bronze .dot{background:var(--bronze);} .medal.bronze span{color:var(--bronze);}
   .medal.argent{background:rgba(199,205,214,.15);} .medal.argent .dot{background:var(--argent);} .medal.argent span{color:var(--argent);}
   .medal.or{background:rgba(232,184,74,.15);} .medal.or .dot{background:var(--or);} .medal.or span{color:var(--or);}
+  .medal.new{background:rgba(184,167,145,.15);} .medal.new .dot{background:var(--text-muted);} .medal.new span{color:var(--text-muted);}
+  .medal.new .dot svg{stroke:#17110D; fill:#17110D;}
 
-  /* detail panel */
   #detail{position:absolute; inset:0; background:var(--bg); z-index:20; overflow-y:auto; display:none;}
   #detail.active{display:block;}
   .hero{position:relative; height:220px; background:var(--surface);}
   .hero img{width:100%; height:100%; object-fit:cover; display:block;}
   .hero::after{content:""; position:absolute; inset:0; background:linear-gradient(180deg, rgba(23,17,13,0.05) 0%, rgba(23,17,13,0.92) 100%);}
-  .circlebtn{
-    position:absolute; width:36px; height:36px; border-radius:50%; background:rgba(23,17,13,0.65);
-    border:1px solid rgba(243,230,201,0.25); display:flex; align-items:center; justify-content:center; cursor:pointer; z-index:2;
-  }
+  .circlebtn{position:absolute; width:36px; height:36px; border-radius:50%; background:rgba(23,17,13,0.65); border:1px solid rgba(243,230,201,0.25); display:flex; align-items:center; justify-content:center; cursor:pointer; z-index:2;}
   .circlebtn svg{stroke:var(--cream);}
   #d-back{top:14px; left:14px;} #d-fav{top:14px; right:14px;}
   #d-fav.active svg{stroke:var(--tomato); fill:var(--tomato);}
@@ -127,69 +99,46 @@
   .info-item{display:flex; gap:10px; align-items:flex-start; font-size:13px; color:var(--cream); margin-bottom:12px;}
   .info-item svg{stroke:var(--tomato); margin-top:2px; flex-shrink:0; width:16px; height:16px;}
   .actions-row{display:flex; gap:10px; margin:14px 0 20px;}
-  .actions-row a, .actions-row button{
-    flex:1; display:flex; align-items:center; justify-content:center; gap:7px;
-    text-decoration:none; border:none; border-radius:12px; padding:11px; cursor:pointer;
-    font-family:'Work Sans'; font-weight:600; font-size:13px;
-  }
+  .actions-row a, .actions-row button{flex:1; display:flex; align-items:center; justify-content:center; gap:7px; text-decoration:none; border:none; border-radius:12px; padding:11px; cursor:pointer; font-family:'Work Sans'; font-weight:600; font-size:13px;}
   .btn-primary{background:var(--tomato); color:var(--cream);}
   .btn-secondary{background:var(--surface); color:var(--cream); border:1px solid var(--line) !important;}
   .actions-row svg{stroke:currentColor; width:15px; height:15px;}
 
   .subhead{font-size:12px; color:var(--text-muted); margin:18px 0 8px; text-transform:uppercase; letter-spacing:.04em;}
-  .photo-strip{display:flex; gap:8px; overflow-x:auto; padding-bottom:4px;}
-  .photo-strip img{height:100px; border-radius:10px; flex-shrink:0;}
+  .grid2{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+  .grid2 img{width:100%; height:120px; object-fit:cover; border-radius:12px; border:1px solid var(--line);}
+  .addmenu{height:120px; border-radius:12px; border:1px dashed var(--tomato); background:transparent; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; color:var(--tomato); cursor:pointer; font-family:'Work Sans'; font-size:12px;}
+  .addmenu svg{stroke:var(--tomato);}
 
   .review{border-bottom:1px solid var(--line); padding:12px 0;}
   .review .toprow{display:flex; justify-content:space-between; align-items:center;}
   .review .toprow span{font-weight:600; font-size:13px; color:var(--cream);}
   .review p{font-size:13px; color:var(--text-muted); margin:6px 0 0; line-height:1.5;}
+  .review img{margin-top:8px; width:90px; height:90px; object-fit:cover; border-radius:10px;}
   .review .stars svg{width:11px; height:11px;}
 
-  .addreview-btn{
-    width:100%; padding:12px; border-radius:12px; border:1px dashed var(--tomato); background:transparent;
-    color:var(--tomato); font-family:'Work Sans'; font-weight:600; font-size:13px; cursor:pointer;
-    display:flex; align-items:center; justify-content:center; gap:6px; margin:14px 0;
-  }
+  .addreview-btn{width:100%; padding:12px; border-radius:12px; border:1px dashed var(--tomato); background:transparent; color:var(--tomato); font-family:'Work Sans'; font-weight:600; font-size:13px; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px; margin:14px 0;}
   #reviewform{background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:14px; margin-bottom:14px; display:none;}
-  #reviewform input, #reviewform textarea{
-    width:100%; background:var(--bg); color:var(--cream);
-    border:1px solid var(--line); border-radius:10px; padding:9px 10px; font-family:'Work Sans'; font-size:13px;
-  }
+  #reviewform input, #reviewform textarea{width:100%; background:var(--bg); color:var(--cream); border:1px solid var(--line); border-radius:10px; padding:9px 10px; font-family:'Work Sans'; font-size:13px;}
   #reviewform textarea{min-height:70px; margin-top:8px; resize:vertical;}
+  .stars{display:flex; gap:2px;}
   .stars.lg svg{width:22px; height:22px; cursor:pointer;}
   .form-actions{display:flex; align-items:center; gap:10px; margin-top:10px;}
-  .addphoto-btn{
-    display:flex; align-items:center; gap:6px; background:transparent; border:1px solid var(--line);
-    color:var(--text-muted); border-radius:999px; padding:6px 12px; font-family:'Work Sans'; font-size:12px; cursor:pointer;
-  }
+  .addphoto-btn{display:flex; align-items:center; gap:6px; background:transparent; border:1px solid var(--line); color:var(--text-muted); border-radius:999px; padding:6px 12px; font-family:'Work Sans'; font-size:12px; cursor:pointer;}
   .addphoto-btn svg{stroke:var(--text-muted); width:14px; height:14px;}
-  .publish-btn{
-    margin-left:auto; background:var(--basil); border:none; color:var(--bg);
-    border-radius:999px; padding:8px 16px; font-family:'Work Sans'; font-weight:600; font-size:13px; cursor:pointer;
-  }
-  .google-note{font-size:11px; color:var(--text-muted); margin-top:14px; line-height:1.5;}
+  .publish-btn{margin-left:auto; background:var(--basil); border:none; color:var(--bg); border-radius:999px; padding:8px 16px; font-family:'Work Sans'; font-weight:600; font-size:13px; cursor:pointer;}
+  .osm-note{font-size:11px; color:var(--text-muted); margin-top:14px; line-height:1.5;}
 
   .loading{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:10px; background:var(--bg); z-index:2;}
   .loading svg{width:26px; height:26px; stroke:var(--tomato); animation:spin 1s linear infinite;}
   @keyframes spin{to{transform:rotate(360deg);}}
   .loading span{font-size:12.5px; color:var(--text-muted);}
 
-  #keyWarning{
-    position:absolute; inset:0; z-index:30; background:var(--bg); display:flex; align-items:center; justify-content:center;
-    padding:30px; text-align:center;
-  }
-  #keyWarning .box{max-width:320px;}
-  #keyWarning h2{font-size:18px; margin-bottom:10px;}
-  #keyWarning p{font-size:13px; color:var(--text-muted); line-height:1.6; margin-bottom:8px;}
-  #keyWarning code{background:var(--surface); padding:2px 6px; border-radius:6px; color:var(--or); font-size:12px;}
-
   svg{stroke:currentColor; fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round;}
 </style>
 </head>
 <body>
 <div id="app">
-
   <div id="header">
     <div class="row">
       <h1 class="logo">Fetta<span>.</span></h1>
@@ -217,10 +166,7 @@
 
     <div id="sheet">
       <div id="sheetHandle"><span></span></div>
-      <div id="sheetHeader">
-        <h3>Pizzerias trouvées</h3>
-        <span id="resultCount"></span>
-      </div>
+      <div id="sheetHeader"><h3>Pizzerias trouvées</h3><span id="resultCount"></span></div>
       <div id="resultsList"><p class="empty">Recherchez une ville ou touchez « Autour de moi ».</p></div>
     </div>
 
@@ -229,7 +175,6 @@
       <span>Recherche des pizzerias…</span>
     </div>
 
-    <!-- DETAIL -->
     <div id="detail">
       <div class="hero">
         <img id="d-img" src="" alt="">
@@ -238,10 +183,7 @@
         <div class="hero-text">
           <div id="d-medal"></div>
           <h1 id="d-name"></h1>
-          <div class="hero-meta">
-            <div class="stars" id="d-stars"></div>
-            <span id="d-ratingtxt"></span>
-          </div>
+          <div class="hero-meta"><div class="stars" id="d-stars"></div><span id="d-ratingtxt"></span></div>
         </div>
       </div>
       <div id="d-body">
@@ -267,13 +209,16 @@
           </a>
         </div>
 
-        <div class="subhead">Photos</div>
-        <div class="photo-strip" id="d-photos"></div>
+        <div class="subhead">Photos principales</div>
+        <div class="grid2" id="d-photos">
+          <button class="addmenu" id="addPhotoBtn">
+            <svg viewBox="0 0 24 24" width="20" height="20"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2Z"/><circle cx="12" cy="13" r="4"/></svg>
+            Ajouter une photo
+          </button>
+        </div>
+        <input type="file" id="mainPhotoInput" accept="image/*" capture="environment" hidden>
 
-        <div class="subhead">Avis Google</div>
-        <div id="d-reviews"></div>
-
-        <button class="addreview-btn" id="toggleReviewForm">+ Laisser un avis dans Fetta</button>
+        <button class="addreview-btn" id="toggleReviewForm">+ Laisser un avis</button>
         <div id="reviewform">
           <input id="draftName" placeholder="Votre prénom" />
           <div class="stars lg" id="draftStars" style="margin-top:10px;"></div>
@@ -287,51 +232,67 @@
             <button class="publish-btn" id="publishReviewBtn">Publier</button>
           </div>
         </div>
-        <div id="d-community-reviews"></div>
-        <p class="google-note">
-          Les données (nom, note, adresse, horaires, photos, avis Google) proviennent en direct de l'API Google Places.
-          Les avis « Fetta » que vous ajoutez sont propres à l'application et stockés sur cet appareil.
+        <div class="subhead">Avis</div>
+        <div id="d-community-reviews"><p class="empty">Aucun avis pour le moment — soyez le premier.</p></div>
+
+        <p class="osm-note">
+          Nom, adresse, téléphone et horaires proviennent en direct d'OpenStreetMap (contributeurs OSM), une base de données de lieux libre et gratuite.
+          Photos et avis sont ajoutés par vous et sauvegardés sur cet appareil.
         </p>
       </div>
     </div>
   </div>
 </div>
 
-<div id="keyWarning">
-  <div class="box">
-    <h2>Clé API Google Maps requise</h2>
-    <p>Ce fichier est le vrai code de l'application. Pour qu'il affiche de vraies pizzerias, ouvre <code>fetta-real.html</code>, remplace <code>YOUR_GOOGLE_MAPS_API_KEY</code> par ta propre clé (Maps JavaScript API + Places API activées, facturation activée sur Google Cloud), puis recharge la page.</p>
-    <p>Astuce : restreins la clé par référent HTTP pour éviter les abus une fois en ligne.</p>
-  </div>
-</div>
-
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
-const GOOGLE_MAPS_API_KEY = "YOUR_GOOGLE_MAPS_API_KEY"; // <-- remplace par ta clé Google Cloud
-
-const TAGS = ["Ouvert maintenant", "Mieux notées", "Le plus proche"];
+const TAGS = ["Ouvert maintenant", "Le plus proche", "Non notées"];
 let activeTags = [];
-let map, placesService, geocoder, markers = [];
-let currentPlaceId = null;
+let map, markersLayer;
+let currentId = null;
 let currentPlace = null;
 let favorites = new Set(JSON.parse(localStorage.getItem("fetta_favorites") || "[]"));
 let communityReviews = JSON.parse(localStorage.getItem("fetta_reviews") || "{}");
+let placePhotos = JSON.parse(localStorage.getItem("fetta_photos") || "{}");
+let autoPhotoCache = JSON.parse(localStorage.getItem("fetta_autophotos") || "{}");
 let draftRating = 5;
 let draftPhotoData = null;
-
-const DARK_MAP_STYLE = [
-  {elementType:"geometry", stylers:[{color:"#17110D"}]},
-  {elementType:"labels.text.stroke", stylers:[{color:"#17110D"}]},
-  {elementType:"labels.text.fill", stylers:[{color:"#B8A791"}]},
-  {featureType:"road", elementType:"geometry", stylers:[{color:"#2A1E16"}]},
-  {featureType:"road", elementType:"geometry.stroke", stylers:[{color:"#3A2C21"}]},
-  {featureType:"water", elementType:"geometry", stylers:[{color:"#0f1f24"}]},
-  {featureType:"poi", stylers:[{visibility:"off"}]},
-  {featureType:"transit", stylers:[{visibility:"off"}]},
-  {featureType:"administrative", elementType:"geometry", stylers:[{color:"#3A2C21"}]},
-];
+let lastResults = [];
+let lastCenter = null;
 
 function saveFavorites(){ localStorage.setItem("fetta_favorites", JSON.stringify([...favorites])); }
 function saveReviews(){ localStorage.setItem("fetta_reviews", JSON.stringify(communityReviews)); }
+function savePhotos(){ localStorage.setItem("fetta_photos", JSON.stringify(placePhotos)); }
+function saveAutoPhotoCache(){ localStorage.setItem("fetta_autophotos", JSON.stringify(autoPhotoCache)); }
+
+/* Tente de récupérer une vraie photo publique via Wikimedia/Wikipédia
+   (gratuit, sans clé) quand la pizzeria y est référencée depuis OSM.
+   Ne fonctionne que pour les lieux notables — sinon retourne null. */
+async function getAutoPhoto(p){
+  if(autoPhotoCache[p.id] !== undefined) return autoPhotoCache[p.id];
+  let url = null;
+  try{
+    if(p.image){
+      url = p.image;
+    } else if(p.wikimedia_commons){
+      const file = p.wikimedia_commons.replace(/^File:/, "");
+      url = `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(file)}?width=500`;
+    } else if(p.wikipedia){
+      const [lang, ...rest] = p.wikipedia.split(":");
+      const title = rest.join(":");
+      if(lang && title){
+        const res = await fetch(`https://${lang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title)}`);
+        if(res.ok){
+          const data = await res.json();
+          if(data.thumbnail && data.thumbnail.source) url = data.thumbnail.source;
+        }
+      }
+    }
+  } catch(err){ url = null; }
+  autoPhotoCache[p.id] = url;
+  saveAutoPhotoCache();
+  return url;
+}
 
 function starSVG(filled){
   return `<svg viewBox="0 0 24 24" ${filled ? 'fill="#E2461E" stroke="#E2461E"' : 'fill="none" stroke="#B8A791"'}><polygon points="12 2 15 9 22 9 16.5 14 18.5 21 12 17 5.5 21 7.5 14 2 9 9 9 12 2"/></svg>`;
@@ -346,34 +307,43 @@ function renderStars(el, value, onSelect){
   }
 }
 
-/* Système de prestige à 3 niveaux, calculé sur les vraies données Google */
-function tierInfo(rating, count){
-  if(!rating || !count) return null;
-  if(rating >= 4.8 && count >= 200) return {key:"or", label:"Incontournable", icon:`<svg viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 17a2.5 2.5 0 0 0 2.5-2.5c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7.5 7.5 0 1 1-15 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5"/></svg>`};
-  if(rating >= 4.5 && count >= 80) return {key:"argent", label:"Excellente", icon:`<svg viewBox="0 0 24 24"><polygon points="12 2 15 9 22 9 16.5 14 18.5 21 12 17 5.5 21 7.5 14 2 9 9 9 12 2"/></svg>`};
-  if(rating >= 4.0) return {key:"bronze", label:"À tester", icon:`<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></svg>`};
-  return null;
+function communityStats(id){
+  const list = communityReviews[id] || [];
+  if(!list.length) return { avg:0, count:0 };
+  const avg = list.reduce((s,r)=>s+r.rating,0) / list.length;
+  return { avg, count:list.length };
 }
-function medalHTML(rating, count){
-  const t = tierInfo(rating, count);
-  if(!t) return "";
+function tierInfo(avg, count){
+  if(!count) return {key:"new", label:"Pas encore noté", icon:`<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></svg>`};
+  if(avg >= 4.8 && count >= 20) return {key:"or", label:"Incontournable", icon:`<svg viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 17a2.5 2.5 0 0 0 2.5-2.5c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7.5 7.5 0 1 1-15 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5"/></svg>`};
+  if(avg >= 4.5 && count >= 8) return {key:"argent", label:"Excellente", icon:`<svg viewBox="0 0 24 24"><polygon points="12 2 15 9 22 9 16.5 14 18.5 21 12 17 5.5 21 7.5 14 2 9 9 9 12 2"/></svg>`};
+  if(avg >= 4.0) return {key:"bronze", label:"À tester", icon:`<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></svg>`};
+  return {key:"new", label:`${count} avis`, icon:`<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></svg>`};
+}
+function medalHTML(id){
+  const {avg, count} = communityStats(id);
+  const t = tierInfo(avg, count);
   return `<div class="medal ${t.key}"><div class="dot">${t.icon}</div><span>${t.label}</span></div>`;
 }
+function tierColor(id){
+  const {avg, count} = communityStats(id);
+  const t = tierInfo(avg, count);
+  return t.key==="or" ? "#E8B84B" : t.key==="argent" ? "#C7CDD6" : t.key==="bronze" ? "#C08552" : "#E2461E";
+}
 
-function markerIcon(rating, count, selected){
-  const t = tierInfo(rating, count);
-  const color = t ? (t.key==="or" ? "#E8B84B" : t.key==="argent" ? "#C7CDD6" : "#C08552") : "#E2461E";
-  const size = selected ? 42 : 34;
+function markerIcon(id){
+  const {avg} = communityStats(id);
+  const color = tierColor(id);
+  const label = avg ? avg.toFixed(1) : "🍕";
   const svg = `
-    <svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 40 40">
+    <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 40 40">
       <path d="M20 2 L36 34 L4 34 Z" fill="${color}" stroke="#17110D" stroke-width="1.5"/>
-      <text x="20" y="28" font-family="Work Sans, sans-serif" font-size="11" font-weight="700" fill="#17110D" text-anchor="middle">${rating ? rating.toFixed(1) : "?"}</text>
+      <text x="20" y="28" font-family="Work Sans, sans-serif" font-size="10" font-weight="700" fill="#17110D" text-anchor="middle">${label}</text>
     </svg>`;
-  return {
-    url: "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg),
-    scaledSize: new google.maps.Size(size, size),
-    anchor: new google.maps.Point(size/2, size),
-  };
+  return L.icon({
+    iconUrl: "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg),
+    iconSize: [36,36], iconAnchor: [18,36],
+  });
 }
 
 function setStatus(msg, isError){
@@ -383,59 +353,55 @@ function setStatus(msg, isError){
 }
 function setLoading(v){ document.getElementById("loading").style.display = v ? "flex" : "none"; }
 
-/* ---------- INIT MAP ---------- */
+/* ---------- CARTE (Leaflet + tuiles CartoDB sombres, gratuites) ---------- */
 function initMap(){
-  const defaultCenter = { lat: 48.8566, lng: 2.3522 }; // Paris par défaut
-  map = new google.maps.Map(document.getElementById("map"), {
-    center: defaultCenter,
-    zoom: 13,
-    styles: DARK_MAP_STYLE,
-    disableDefaultUI: true,
-    zoomControl: true,
-  });
-  placesService = new google.maps.places.PlacesService(map);
-  geocoder = new google.maps.Geocoder();
+  map = L.map("map", { zoomControl:true, attributionControl:true }).setView([48.8566, 2.3522], 13);
+  L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
+    subdomains: "abcd", maxZoom: 19,
+  }).addTo(map);
+  markersLayer = L.layerGroup().addTo(map);
 
   renderTags();
 
-  navigator.geolocation && navigator.geolocation.getCurrentPosition(
-    (pos) => {
-      const loc = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-      map.setCenter(loc);
-      searchNearby(loc);
-    },
-    () => { searchNearby(defaultCenter); },
-    { timeout: 5000 }
-  );
+  if(navigator.geolocation){
+    navigator.geolocation.getCurrentPosition(
+      (pos) => { const loc = {lat:pos.coords.latitude, lng:pos.coords.longitude}; map.setView([loc.lat, loc.lng], 14); searchNearby(loc); },
+      () => { searchNearby({lat:48.8566, lng:2.3522}); },
+      { timeout: 5000 }
+    );
+  } else {
+    searchNearby({lat:48.8566, lng:2.3522});
+  }
 
   document.getElementById("locateBtn").addEventListener("click", () => {
     setStatus("Localisation en cours…");
     navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        const loc = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-        map.panTo(loc); map.setZoom(14);
-        searchNearby(loc);
-        setStatus("");
-      },
+      (pos) => { const loc = {lat:pos.coords.latitude, lng:pos.coords.longitude}; map.setView([loc.lat, loc.lng], 14); searchNearby(loc); setStatus(""); },
       () => setStatus("Impossible d'obtenir votre position — autorisez la géolocalisation.", true)
     );
   });
 
-  document.getElementById("citySearch").addEventListener("keydown", (e) => {
+  document.getElementById("citySearch").addEventListener("keydown", async (e) => {
     if(e.key !== "Enter") return;
     const q = e.target.value.trim();
     if(!q) return;
-    setLoading(true);
-    geocoder.geocode({ address: q }, (results, status) => {
-      if(status === "OK" && results[0]){
-        const loc = results[0].geometry.location;
-        map.panTo(loc); map.setZoom(14);
-        searchNearby({ lat: loc.lat(), lng: loc.lng() });
+    setLoading(true); setStatus("");
+    try{
+      const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(q)}`);
+      const data = await res.json();
+      setLoading(false);
+      if(data && data[0]){
+        const loc = { lat: parseFloat(data[0].lat), lng: parseFloat(data[0].lon) };
+        map.setView([loc.lat, loc.lng], 14);
+        searchNearby(loc);
       } else {
-        setLoading(false);
         setStatus("Adresse introuvable, essayez une autre formulation.", true);
       }
-    });
+    } catch(err){
+      setLoading(false);
+      setStatus("Recherche indisponible pour le moment, réessayez.", true);
+    }
   });
 }
 
@@ -447,195 +413,210 @@ function renderTags(){
       const t = chip.dataset.tag;
       activeTags.includes(t) ? activeTags = activeTags.filter(x=>x!==t) : activeTags.push(t);
       renderTags();
-      renderResultsList(lastResults || []);
+      renderResultsList();
     });
   });
 }
 
-let lastResults = [];
-let lastCenter = null;
-
-function searchNearby(loc){
+/* ---------- Recherche des pizzerias via Overpass (OpenStreetMap), gratuit, sans clé ---------- */
+async function searchNearby(loc){
   lastCenter = loc;
-  setLoading(true);
-  setStatus("");
-  const request = {
-    location: loc,
-    radius: 3000,
-    keyword: "pizza",
-    type: "restaurant",
-  };
-  placesService.nearbySearch(request, (results, status) => {
+  setLoading(true); setStatus("");
+  const radius = 3000;
+  const query = `
+    [out:json][timeout:25];
+    (
+      node["amenity"="restaurant"]["cuisine"~"pizza",i](around:${radius},${loc.lat},${loc.lng});
+      way["amenity"="restaurant"]["cuisine"~"pizza",i](around:${radius},${loc.lat},${loc.lng});
+      node["shop"="pizza"](around:${radius},${loc.lat},${loc.lng});
+      node["amenity"="fast_food"]["cuisine"~"pizza",i](around:${radius},${loc.lat},${loc.lng});
+    );
+    out center tags;
+  `;
+  try{
+    const res = await fetch("https://overpass-api.de/api/interpreter", {
+      method: "POST", body: "data=" + encodeURIComponent(query),
+    });
+    if(!res.ok) throw new Error("overpass error");
+    const data = await res.json();
     setLoading(false);
-    if(status !== google.maps.places.PlacesServiceStatus.OK || !results){
-      setStatus("Aucune pizzeria trouvée dans ce secteur, ou requête refusée (vérifie la clé API / facturation).", true);
-      lastResults = [];
-      renderResultsList([]);
-      clearMarkers();
-      return;
-    }
-    lastResults = results;
-    renderMarkers(results);
-    renderResultsList(results);
-  });
+    const places = (data.elements || []).map(el => {
+      const lat = el.lat || (el.center && el.center.lat);
+      const lng = el.lon || (el.center && el.center.lng) || (el.center && el.center.lon);
+      const tags = el.tags || {};
+      const addrParts = [tags["addr:housenumber"], tags["addr:street"]].filter(Boolean).join(" ");
+      const cityPart = [tags["addr:postcode"], tags["addr:city"]].filter(Boolean).join(" ");
+      return {
+        id: `${el.type}/${el.id}`,
+        name: tags.name || "Pizzeria (sans nom renseigné)",
+        lat, lng,
+        address: [addrParts, cityPart].filter(Boolean).join(", ") || "Adresse non renseignée sur OpenStreetMap",
+        phone: tags.phone || tags["contact:phone"] || "",
+        website: tags.website || tags["contact:website"] || "",
+        opening_hours: tags.opening_hours || "",
+        cuisine: tags.cuisine || "",
+        image: tags.image || "",
+        wikimedia_commons: tags.wikimedia_commons || "",
+        wikipedia: tags.wikipedia || "",
+        osmType: el.type, osmId: el.id,
+      };
+    }).filter(p => p.lat && p.lng);
+    lastResults = places;
+    renderMarkers(places);
+    renderResultsList();
+    if(!places.length) setStatus("Aucune pizzeria référencée sur OpenStreetMap dans ce secteur.");
+  } catch(err){
+    setLoading(false);
+    setStatus("Recherche indisponible (Overpass API surchargée) — réessayez dans quelques secondes.", true);
+    lastResults = [];
+    renderResultsList();
+  }
 }
 
-function clearMarkers(){ markers.forEach(m => m.setMap(null)); markers = []; }
-
-function renderMarkers(results){
-  clearMarkers();
-  results.forEach(r => {
-    const marker = new google.maps.Marker({
-      position: r.geometry.location,
-      map,
-      icon: markerIcon(r.rating, r.user_ratings_total, r.place_id === currentPlaceId),
-      title: r.name,
-    });
-    marker.addListener("click", () => openDetail(r.place_id));
-    markers.push(marker);
+function renderMarkers(places){
+  markersLayer.clearLayers();
+  places.forEach(p => {
+    const marker = L.marker([p.lat, p.lng], { icon: markerIcon(p.id) });
+    marker.on("click", () => openDetail(p.id));
+    marker.addTo(markersLayer);
   });
 }
 
 function filteredResults(){
   let list = [...lastResults];
-  if(activeTags.includes("Ouvert maintenant")) list = list.filter(r => r.opening_hours && r.opening_hours.open_now);
-  if(activeTags.includes("Mieux notées")) list = list.slice().sort((a,b)=>(b.rating||0)-(a.rating||0));
+  if(activeTags.includes("Non notées")) list = list.filter(p => communityStats(p.id).count === 0);
   if(activeTags.includes("Le plus proche") && lastCenter){
-    list = list.slice().sort((a,b) => {
-      const da = google.maps.geometry ? 0 : 0;
-      return 0; // tri de base déjà par pertinence Google ; à affiner avec Distance Matrix si besoin
-    });
+    list.sort((a,b) => dist(lastCenter,a) - dist(lastCenter,b));
   }
   return list;
 }
+function dist(c, p){ return Math.hypot(c.lat - p.lat, c.lng - p.lng); }
 
-function renderResultsList(results){
+function renderResultsList(){
   const list = filteredResults();
   document.getElementById("resultCount").textContent = list.length ? `${list.length} trouvées` : "";
   const el = document.getElementById("resultsList");
-  if(!list.length){
-    el.innerHTML = `<p class="empty">Aucun résultat pour ce secteur / ces filtres.</p>`;
-    return;
-  }
-  el.innerHTML = list.map(r => {
-    const photo = r.photos && r.photos[0] ? r.photos[0].getUrl({maxWidth:150, maxHeight:150}) : "";
-    const isFav = favorites.has(r.place_id);
+  if(!list.length){ el.innerHTML = `<p class="empty">Aucun résultat pour ce secteur / ces filtres.</p>`; return; }
+  el.innerHTML = list.map(p => {
+    const photos = placePhotos[p.id] || [];
+    const isFav = favorites.has(p.id);
+    const {avg} = communityStats(p.id);
     return `
-    <div class="rcard" data-id="${r.place_id}">
-      ${photo ? `<img src="${photo}" alt="${r.name}">` : `<div style="width:64px;height:64px;border-radius:10px;background:var(--bg);"></div>`}
+    <div class="rcard" data-id="${p.id}">
+      ${photos[0] ? `<img src="${photos[0]}" alt="${p.name}">` : `<div style="width:64px;height:64px;border-radius:10px;background:var(--bg); display:flex; align-items:center; justify-content:center; font-size:22px;">🍕</div>`}
       <div class="rc-info">
-        <h4>${r.name}</h4>
-        <p>${r.vicinity || ""}</p>
-        <div class="stars" id="stars-${r.place_id}"></div>
-        ${medalHTML(r.rating, r.user_ratings_total)}
+        <h4>${p.name}</h4>
+        <p>${p.address}</p>
+        <div class="stars" id="stars-${cssId(p.id)}"></div>
+        ${medalHTML(p.id)}
       </div>
-      <div class="rc-fav ${isFav?'active':''}" data-fav="${r.place_id}">
+      <div class="rc-fav ${isFav?'active':''}" data-fav="${p.id}">
         <svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8Z"/></svg>
       </div>
     </div>`;
   }).join("");
-  list.forEach(r => { const s = document.getElementById(`stars-${r.place_id}`); if(s) renderStars(s, r.rating || 0); });
-
-  el.querySelectorAll(".rcard").forEach(card => {
-    card.addEventListener("click", (e) => {
-      if(e.target.closest("[data-fav]")) return;
-      openDetail(card.dataset.id);
-    });
-  });
-  el.querySelectorAll("[data-fav]").forEach(btn => {
-    btn.addEventListener("click", (e) => { e.stopPropagation(); toggleFav(btn.dataset.fav); });
-  });
+  list.forEach(p => { const {avg} = communityStats(p.id); renderStars(document.getElementById(`stars-${cssId(p.id)}`), avg); });
+  el.querySelectorAll(".rcard").forEach(card => card.addEventListener("click", (e) => { if(e.target.closest("[data-fav]")) return; openDetail(card.dataset.id); }));
+  el.querySelectorAll("[data-fav]").forEach(btn => btn.addEventListener("click", (e) => { e.stopPropagation(); toggleFav(btn.dataset.fav); }));
 }
+function cssId(id){ return id.replace("/","-"); }
 
-function toggleFav(placeId){
-  favorites.has(placeId) ? favorites.delete(placeId) : favorites.add(placeId);
+function toggleFav(id){
+  favorites.has(id) ? favorites.delete(id) : favorites.add(id);
   saveFavorites();
-  renderResultsList(lastResults);
-  if(currentPlaceId === placeId) updateDetailFavBtn();
-  renderMarkers(lastResults);
+  renderResultsList();
+  if(currentId === id) updateDetailFavBtn();
 }
 
-document.getElementById("sheetHandle").addEventListener("click", () => {
-  document.getElementById("sheet").classList.toggle("expanded");
-});
+document.getElementById("sheetHandle").addEventListener("click", () => document.getElementById("sheet").classList.toggle("expanded"));
 
-/* ---------- DETAIL ---------- */
-function openDetail(placeId){
-  currentPlaceId = placeId;
-  setLoading(true);
-  placesService.getDetails({
-    placeId,
-    fields: ["name","rating","user_ratings_total","formatted_address","formatted_phone_number",
-             "opening_hours","photos","reviews","website","url","geometry","price_level"],
-  }, (place, status) => {
-    setLoading(false);
-    if(status !== google.maps.places.PlacesServiceStatus.OK){
-      setStatus("Impossible de charger cette pizzeria.", true);
-      return;
-    }
-    currentPlace = place;
-    renderDetail(place, placeId);
-  });
-}
+/* ---------- DÉTAIL ---------- */
+async function openDetail(id){
+  currentId = id;
+  currentPlace = lastResults.find(p => p.id === id);
+  if(!currentPlace) return;
+  const p = currentPlace;
+  const photos = placePhotos[id] || [];
+  document.getElementById("d-img").src = photos[0] || "";
+  document.getElementById("d-img").style.background = photos[0] ? "" : "var(--surface)";
+  document.getElementById("d-medal").innerHTML = medalHTML(id);
+  document.getElementById("d-name").textContent = p.name;
+  const {avg, count} = communityStats(id);
+  renderStars(document.getElementById("d-stars"), avg);
+  document.getElementById("d-ratingtxt").textContent = count ? `${avg.toFixed(1)} · ${count} avis` : "Pas encore d'avis";
+  document.getElementById("d-address").textContent = p.address;
 
-function renderDetail(place, placeId){
-  const cover = place.photos && place.photos[0] ? place.photos[0].getUrl({maxWidth:800}) : "";
-  document.getElementById("d-img").src = cover;
-  document.getElementById("d-name").textContent = place.name;
-  document.getElementById("d-medal").innerHTML = medalHTML(place.rating, place.user_ratings_total);
-  renderStars(document.getElementById("d-stars"), place.rating || 0);
-  document.getElementById("d-ratingtxt").textContent = place.rating
-    ? `${place.rating.toFixed(1)} · ${place.user_ratings_total || 0} avis Google` : "Pas encore noté";
-  document.getElementById("d-address").textContent = place.formatted_address || "Adresse non disponible";
-  document.getElementById("d-hours").textContent = place.opening_hours
-    ? (place.opening_hours.weekday_text ? place.opening_hours.weekday_text.join(" · ") : (place.opening_hours.open_now ? "Ouvert maintenant" : "Fermé actuellement"))
-    : "Horaires non disponibles";
-  document.getElementById("d-phone").textContent = place.formatted_phone_number || "Non renseigné";
+  const osmEditUrl = `https://www.openstreetmap.org/edit?${p.osmType}=${p.osmId}`;
+  document.getElementById("d-hours").innerHTML = p.opening_hours
+    ? p.opening_hours
+    : `Non renseigné <a href="${osmEditUrl}" target="_blank" style="color:var(--tomato);">— compléter sur OpenStreetMap</a>`;
+  document.getElementById("d-phone").innerHTML = p.phone
+    ? p.phone
+    : `Non renseigné <a href="${osmEditUrl}" target="_blank" style="color:var(--tomato);">— compléter sur OpenStreetMap</a>`;
 
-  const dirEl = document.getElementById("d-directions");
-  dirEl.href = place.url || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place.name + " " + (place.formatted_address||""))}`;
+  document.getElementById("d-directions").href = `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}`;
   const webEl = document.getElementById("d-website");
-  if(place.website){ webEl.style.display = "flex"; webEl.href = place.website; } else { webEl.style.display = "none"; }
+  if(p.website){ webEl.style.display = "flex"; webEl.href = p.website.startsWith("http") ? p.website : "https://"+p.website; } else { webEl.style.display = "none"; }
 
-  const photosEl = document.getElementById("d-photos");
-  photosEl.innerHTML = (place.photos || []).slice(0,8).map(p => `<img src="${p.getUrl({maxWidth:300})}" alt="photo">`).join("") || `<p class="empty">Pas encore de photo.</p>`;
-
-  const reviewsEl = document.getElementById("d-reviews");
-  reviewsEl.innerHTML = (place.reviews || []).slice(0,5).map(r => `
-    <div class="review">
-      <div class="toprow"><span>${r.author_name}</span><div class="stars" id="gr-${r.time}"></div></div>
-      <p>${(r.text||"").slice(0,400)}</p>
-    </div>`).join("") || `<p class="empty">Pas encore d'avis Google.</p>`;
-  (place.reviews || []).slice(0,5).forEach(r => { const s = document.getElementById(`gr-${r.time}`); if(s) renderStars(s, r.rating); });
-
+  renderPhotosGrid(id);
+  renderCommunityReviews(id);
   updateDetailFavBtn();
-  renderCommunityReviews(placeId);
   document.getElementById("reviewform").style.display = "none";
   document.getElementById("detail").classList.add("active");
+
+  // si aucune photo communautaire, tente une vraie photo publique (Wikimedia/Wikipédia)
+  if(!photos.length){
+    const auto = await getAutoPhoto(p);
+    if(currentId === id && auto){
+      document.getElementById("d-img").src = auto;
+      renderPhotosGrid(id, auto);
+    }
+  }
 }
 
-function updateDetailFavBtn(){
-  document.getElementById("d-fav").classList.toggle("active", favorites.has(currentPlaceId));
+function renderPhotosGrid(id){
+  const photos = placePhotos[id] || [];
+  const grid = document.getElementById("d-photos");
+  grid.innerHTML = photos.map(ph => `<img src="${ph}" alt="photo">`).join("") + `
+    <button class="addmenu" id="addPhotoBtn">
+      <svg viewBox="0 0 24 24" width="20" height="20"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2Z"/><circle cx="12" cy="13" r="4"/></svg>
+      Ajouter une photo
+    </button>`;
+  document.getElementById("addPhotoBtn").addEventListener("click", () => document.getElementById("mainPhotoInput").click());
 }
-document.getElementById("d-fav").addEventListener("click", () => toggleFav(currentPlaceId));
+document.getElementById("mainPhotoInput").addEventListener("change", (e) => {
+  const file = e.target.files[0]; if(!file || !currentId) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    placePhotos[currentId] = [reader.result, ...(placePhotos[currentId]||[])].slice(0,6);
+    savePhotos();
+    renderPhotosGrid(currentId);
+    renderResultsList();
+    if(document.getElementById("d-img").src.endsWith("#") || !document.getElementById("d-img").src){
+      document.getElementById("d-img").src = placePhotos[currentId][0];
+    }
+  };
+  reader.readAsDataURL(file);
+});
+
+function updateDetailFavBtn(){ document.getElementById("d-fav").classList.toggle("active", favorites.has(currentId)); }
+document.getElementById("d-fav").addEventListener("click", () => toggleFav(currentId));
 document.getElementById("d-back").addEventListener("click", () => document.getElementById("detail").classList.remove("active"));
 
-function renderCommunityReviews(placeId){
-  const list = communityReviews[placeId] || [];
+function renderCommunityReviews(id){
+  const list = communityReviews[id] || [];
   const el = document.getElementById("d-community-reviews");
-  if(!list.length){ el.innerHTML = ""; return; }
-  el.innerHTML = `<div class="subhead">Avis Fetta (communauté locale)</div>` + list.map(r => `
+  if(!list.length){ el.innerHTML = `<p class="empty">Aucun avis pour le moment — soyez le premier.</p>`; return; }
+  el.innerHTML = list.map(r => `
     <div class="review">
       <div class="toprow"><span>${r.user}</span><div class="stars" id="cr-${r.id}"></div></div>
       <p>${r.text}</p>
-      ${r.photo ? `<img src="${r.photo}" style="margin-top:8px; width:90px; height:90px; object-fit:cover; border-radius:10px;">` : ""}
+      ${r.photo ? `<img src="${r.photo}">` : ""}
     </div>`).join("");
   list.forEach(r => renderStars(document.getElementById(`cr-${r.id}`), r.rating));
 }
 
-function bindDraftStars(){
-  renderStars(document.getElementById("draftStars"), draftRating, (v) => { draftRating = v; bindDraftStars(); });
-}
+function bindDraftStars(){ renderStars(document.getElementById("draftStars"), draftRating, (v) => { draftRating = v; bindDraftStars(); }); }
 bindDraftStars();
 document.getElementById("toggleReviewForm").addEventListener("click", () => {
   const f = document.getElementById("reviewform");
@@ -650,10 +631,10 @@ document.getElementById("draftFileInput").addEventListener("change", (e) => {
 });
 document.getElementById("publishReviewBtn").addEventListener("click", () => {
   const text = document.getElementById("draftText").value.trim();
-  if(!text || !currentPlaceId) return;
+  if(!text || !currentId) return;
   const name = document.getElementById("draftName").value.trim() || "Vous";
-  const review = { id: "r"+Date.now(), user: name, rating: draftRating, text, photo: draftPhotoData };
-  communityReviews[currentPlaceId] = [review, ...(communityReviews[currentPlaceId]||[])];
+  const review = { id:"r"+Date.now(), user:name, rating:draftRating, text, photo:draftPhotoData };
+  communityReviews[currentId] = [review, ...(communityReviews[currentId]||[])];
   saveReviews();
   document.getElementById("draftText").value = "";
   document.getElementById("draftName").value = "";
@@ -661,37 +642,27 @@ document.getElementById("publishReviewBtn").addEventListener("click", () => {
   document.getElementById("draftPhotoLabel").textContent = "Ajouter une photo";
   bindDraftStars();
   document.getElementById("reviewform").style.display = "none";
-  renderCommunityReviews(currentPlaceId);
+  renderCommunityReviews(currentId);
+  const {avg, count} = communityStats(currentId);
+  renderStars(document.getElementById("d-stars"), avg);
+  document.getElementById("d-ratingtxt").textContent = `${avg.toFixed(1)} · ${count} avis`;
+  document.getElementById("d-medal").innerHTML = medalHTML(currentId);
+  renderMarkers(lastResults);
+  renderResultsList();
 });
 
 document.getElementById("favToggleBtn").addEventListener("click", () => {
-  if(!lastResults.length){ setStatus("Faites d'abord une recherche."); return; }
-  const favResults = lastResults.filter(r => favorites.has(r.place_id));
+  const favResults = lastResults.filter(p => favorites.has(p.id));
   document.getElementById("resultCount").textContent = `${favResults.length} favoris ici`;
   const el = document.getElementById("resultsList");
-  if(!favResults.length){
-    el.innerHTML = `<p class="empty">Aucun favori dans ce secteur. Vos favoris sont sauvegardés partout où vous les avez ajoutés.</p>`;
-  } else {
-    renderResultsListFromArray(favResults);
+  el.innerHTML = favResults.length ? "" : `<p class="empty">Aucun favori dans ce secteur pour l'instant.</p>`;
+  if(favResults.length){
+    const saved = lastResults; lastResults = favResults; renderResultsList(); lastResults = saved;
   }
   document.getElementById("sheet").classList.add("expanded");
 });
-function renderResultsListFromArray(arr){
-  const saved = lastResults; lastResults = arr; renderResultsList(arr); lastResults = saved;
-}
 
-/* Avertissement clé API */
-window.addEventListener("load", () => {
-  if(!GOOGLE_MAPS_API_KEY || GOOGLE_MAPS_API_KEY === "YOUR_GOOGLE_MAPS_API_KEY"){
-    document.getElementById("keyWarning").style.display = "flex";
-    return;
-  }
-  const script = document.createElement("script");
-  script.src = `https://maps.googleapis.com/maps/api/js?key=${GOOGLE_MAPS_API_KEY}&libraries=places&callback=initMap`;
-  script.defer = true;
-  script.onerror = () => setStatus("Impossible de charger l'API Google Maps — vérifie la clé et la connexion.", true);
-  document.head.appendChild(script);
-});
+initMap();
 </script>
 </body>
 </html>
