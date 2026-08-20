@@ -22,19 +22,20 @@
   *{box-sizing:border-box;}
   html,body{height:100%;}
   body{margin:0; background:var(--bg); font-family:'Work Sans',sans-serif; color:var(--cream); overflow:hidden;}
-  #app{position:fixed; inset:0; display:flex; flex-direction:column;}
+  #app{position:fixed; inset:0; display:flex; flex-direction:column; height:100dvh;}
   h1,h2,h3,h4{font-family:'Fraunces',serif; margin:0;}
   .logo{font-family:'Fraunces',serif; font-weight:800; font-size:22px; color:var(--cream);}
   .logo span{color:var(--tomato);}
 
-  #header{padding:14px 16px 10px; background:var(--bg); position:relative; z-index:6;}
+  #header{padding:14px 16px 10px; background:var(--bg); position:relative; z-index:6; flex-shrink:0;}
   .row{display:flex; align-items:center; justify-content:space-between; gap:10px;}
   .headerRight{display:flex; align-items:center; gap:8px;}
   .iconbtn{background:var(--surface); border:1px solid var(--line); border-radius:50%; width:34px; height:34px; display:flex; align-items:center; justify-content:center; cursor:pointer; flex-shrink:0;}
   .iconbtn svg{stroke:var(--tomato); width:16px; height:16px;}
   .searchbar{display:flex; align-items:center; gap:8px; background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:10px 12px; margin-top:12px;}
-  .searchbar input{background:none; border:none; outline:none; color:var(--cream); font-family:'Work Sans'; font-size:14px; flex:1;}
+  .searchbar input{background:none; border:none; outline:none; color:var(--cream); font-family:'Work Sans'; font-size:14px; flex:1; min-width:0;}
   .searchbar input::placeholder{color:var(--text-muted);}
+  .searchbar button{background:var(--tomato); border:none; color:var(--cream); border-radius:8px; padding:6px 10px; font-size:12px; font-weight:600; cursor:pointer; flex-shrink:0;}
   .tags{display:flex; gap:8px; overflow-x:auto; margin-top:10px; padding-bottom:2px;}
   .tags::-webkit-scrollbar{display:none;}
   .chip{flex-shrink:0; padding:6px 12px; border-radius:999px; border:1px solid var(--line); background:transparent; color:var(--text-muted); font-family:'Work Sans'; font-size:12.5px; font-weight:500; white-space:nowrap; cursor:pointer;}
@@ -42,14 +43,23 @@
   #status{padding:0 16px; font-size:12.5px; color:var(--text-muted); min-height:0;}
   #status.error{color:#e88a6f;}
 
+  #fileWarning{display:none; margin:10px 16px 0; background:rgba(226,70,30,0.12); border:1px solid var(--tomato); border-radius:12px; padding:10px 12px; font-size:12px; color:var(--cream); line-height:1.5;}
+  #fileWarning code{background:var(--surface); padding:1px 5px; border-radius:5px; color:var(--or);}
+
   #main{flex:1; position:relative; min-height:0;}
-  #map{position:absolute; inset:0; background:var(--bg-elevated);}
+  #map{position:absolute; inset:0; background:var(--bg-elevated); z-index:1;}
+  .leaflet-container{background:var(--bg-elevated) !important;}
   .leaflet-control-attribution{background:rgba(23,17,13,0.75) !important; color:var(--text-muted) !important; font-size:9px !important;}
   .leaflet-control-attribution a{color:var(--text-muted) !important;}
   .leaflet-control-zoom a{background:var(--surface) !important; color:var(--cream) !important; border-color:var(--line) !important;}
 
+  #mapFallback{position:absolute; inset:0; z-index:0; display:none; align-items:center; justify-content:center; flex-direction:column; gap:10px; text-align:center; padding:30px;}
+  #mapFallback svg{stroke:var(--tomato); width:30px; height:30px;}
+  #mapFallback p{font-size:13px; color:var(--text-muted); max-width:280px;}
+
   #locateBtn{position:absolute; right:14px; bottom:14px; z-index:5; background:var(--tomato); color:var(--cream); border:none; border-radius:999px; padding:11px 16px; font-family:'Work Sans'; font-weight:600; font-size:13px; cursor:pointer; display:flex; align-items:center; gap:7px; box-shadow:0 6px 18px rgba(0,0,0,0.4);}
   #locateBtn svg{stroke:var(--cream); width:15px; height:15px;}
+  #locateBtn:disabled{opacity:.5; cursor:default;}
 
   #sheet{position:absolute; left:0; right:0; bottom:0; z-index:4; background:var(--bg-elevated); border-top:1px solid var(--line); border-radius:20px 20px 0 0; max-height:44%; display:flex; flex-direction:column; transition:max-height .2s ease;}
   #sheet.expanded{max-height:78%;}
@@ -70,6 +80,7 @@
   .rc-fav svg{stroke:var(--cream); width:14px; height:14px;}
   .rc-fav.active svg{stroke:var(--tomato); fill:var(--tomato);}
   .empty{font-size:13px; color:var(--text-muted); text-align:center; padding:20px 0;}
+  .retry-btn{display:block; margin:10px auto 0; background:var(--tomato); border:none; color:var(--cream); border-radius:999px; padding:8px 16px; font-size:12.5px; font-weight:600; cursor:pointer;}
 
   .medal{display:inline-flex; align-items:center; gap:5px; padding:2px 8px 2px 4px; border-radius:999px; margin-top:4px;}
   .medal .dot{width:14px; height:14px; border-radius:50%; display:flex; align-items:center; justify-content:center; flex-shrink:0;}
@@ -106,7 +117,7 @@
 
   .subhead{font-size:12px; color:var(--text-muted); margin:18px 0 8px; text-transform:uppercase; letter-spacing:.04em;}
   .grid2{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
-  .grid2 img{width:100%; height:120px; object-fit:cover; border-radius:12px; border:1px solid var(--line);}
+  .grid2 img{width:100%; height:120px; object-fit:cover; border-radius:12px; border:1px solid var(--line); display:block;}
   .addmenu{height:120px; border-radius:12px; border:1px dashed var(--tomato); background:transparent; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; color:var(--tomato); cursor:pointer; font-family:'Work Sans'; font-size:12px;}
   .addmenu svg{stroke:var(--tomato);}
 
@@ -129,7 +140,7 @@
   .publish-btn{margin-left:auto; background:var(--basil); border:none; color:var(--bg); border-radius:999px; padding:8px 16px; font-family:'Work Sans'; font-weight:600; font-size:13px; cursor:pointer;}
   .osm-note{font-size:11px; color:var(--text-muted); margin-top:14px; line-height:1.5;}
 
-  .loading{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:10px; background:var(--bg); z-index:2;}
+  .loading{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:10px; background:rgba(23,17,13,0.9); z-index:3;}
   .loading svg{width:26px; height:26px; stroke:var(--tomato); animation:spin 1s linear infinite;}
   @keyframes spin{to{transform:rotate(360deg);}}
   .loading span{font-size:12.5px; color:var(--text-muted);}
@@ -151,15 +162,25 @@
     <div class="searchbar">
       <svg viewBox="0 0 24 24" width="16" height="16" stroke="#B8A791"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
       <input id="citySearch" placeholder="Chercher une ville, une adresse…" />
+      <button id="citySearchBtn">OK</button>
     </div>
     <div class="tags" id="tagRow"></div>
     <div id="status"></div>
+    <div id="fileWarning">
+      ⚠️ Ce fichier est ouvert directement (<code>file://</code>). La recherche peut être bloquée par le navigateur.
+      Si "Autour de moi" ne trouve rien, lance-le via un petit serveur local : ouvre un terminal dans le dossier du fichier et tape
+      <code>npx serve</code> (ou <code>python3 -m http.server</code>), puis ouvre l'adresse affichée dans Chrome.
+    </div>
   </div>
 
   <div id="main">
     <div id="map"></div>
+    <div id="mapFallback">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      <p>La carte n'a pas pu se charger (bibliothèque Leaflet indisponible). Vérifie ta connexion internet et recharge la page.</p>
+    </div>
 
-    <button id="locateBtn">
+    <button id="locateBtn" disabled>
       <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
       Autour de moi
     </button>
@@ -172,7 +193,7 @@
 
     <div class="loading" id="loading" style="display:none;">
       <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" stroke-dasharray="55" stroke-dashoffset="20"/></svg>
-      <span>Recherche des pizzerias…</span>
+      <span id="loadingLabel">Recherche des pizzerias…</span>
     </div>
 
     <div id="detail">
@@ -201,21 +222,16 @@
         </div>
 
         <div class="actions-row">
-          <a href="#" id="d-directions" target="_blank" class="btn-primary">
+          <a href="#" id="d-directions" target="_blank" rel="noopener" class="btn-primary">
             <svg viewBox="0 0 24 24"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg> Itinéraire
           </a>
-          <a href="#" id="d-website" target="_blank" class="btn-secondary" style="display:none;">
+          <a href="#" id="d-website" target="_blank" rel="noopener" class="btn-secondary" style="display:none;">
             <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15 15 0 0 1 0 20 15 15 0 0 1 0-20Z"/></svg> Site
           </a>
         </div>
 
         <div class="subhead">Photos principales</div>
-        <div class="grid2" id="d-photos">
-          <button class="addmenu" id="addPhotoBtn">
-            <svg viewBox="0 0 24 24" width="20" height="20"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2Z"/><circle cx="12" cy="13" r="4"/></svg>
-            Ajouter une photo
-          </button>
-        </div>
+        <div class="grid2" id="d-photos"></div>
         <input type="file" id="mainPhotoInput" accept="image/*" capture="environment" hidden>
 
         <button class="addreview-btn" id="toggleReviewForm">+ Laisser un avis</button>
@@ -244,60 +260,57 @@
   </div>
 </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
+  // Avertit si le fichier est ouvert en local (file://) : les requêtes réseau
+  // peuvent alors être bloquées par le navigateur, ce qui ressemble à un "bug".
+  if (window.location.protocol === "file:") {
+    document.getElementById("fileWarning").style.display = "block";
+  }
+  window.addEventListener("error", (e) => {
+    const el = document.getElementById("status");
+    if (el && !el.textContent) el.textContent = "Une erreur est survenue au chargement — vérifie ta connexion et recharge la page.";
+  });
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"
+        onerror="document.getElementById('mapFallback').style.display='flex'"></script>
+<script>
+if (typeof L === "undefined") {
+  document.getElementById("mapFallback").style.display = "flex";
+} else {
+  runApp();
+}
+
+function runApp(){
+
 const TAGS = ["Ouvert maintenant", "Le plus proche", "Non notées"];
 let activeTags = [];
 let map, markersLayer;
 let currentId = null;
 let currentPlace = null;
-let favorites = new Set(JSON.parse(localStorage.getItem("fetta_favorites") || "[]"));
-let communityReviews = JSON.parse(localStorage.getItem("fetta_reviews") || "{}");
-let placePhotos = JSON.parse(localStorage.getItem("fetta_photos") || "{}");
-let autoPhotoCache = JSON.parse(localStorage.getItem("fetta_autophotos") || "{}");
+let favorites = loadJSON("fetta_favorites", []);
+favorites = new Set(favorites);
+let communityReviews = loadJSON("fetta_reviews", {});
+let placePhotos = loadJSON("fetta_photos", {});
+let autoPhotoCache = loadJSON("fetta_autophotos", {});
 let draftRating = 5;
 let draftPhotoData = null;
 let lastResults = [];
 let lastCenter = null;
 
-function saveFavorites(){ localStorage.setItem("fetta_favorites", JSON.stringify([...favorites])); }
-function saveReviews(){ localStorage.setItem("fetta_reviews", JSON.stringify(communityReviews)); }
-function savePhotos(){ localStorage.setItem("fetta_photos", JSON.stringify(placePhotos)); }
-function saveAutoPhotoCache(){ localStorage.setItem("fetta_autophotos", JSON.stringify(autoPhotoCache)); }
-
-/* Tente de récupérer une vraie photo publique via Wikimedia/Wikipédia
-   (gratuit, sans clé) quand la pizzeria y est référencée depuis OSM.
-   Ne fonctionne que pour les lieux notables — sinon retourne null. */
-async function getAutoPhoto(p){
-  if(autoPhotoCache[p.id] !== undefined) return autoPhotoCache[p.id];
-  let url = null;
-  try{
-    if(p.image){
-      url = p.image;
-    } else if(p.wikimedia_commons){
-      const file = p.wikimedia_commons.replace(/^File:/, "");
-      url = `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(file)}?width=500`;
-    } else if(p.wikipedia){
-      const [lang, ...rest] = p.wikipedia.split(":");
-      const title = rest.join(":");
-      if(lang && title){
-        const res = await fetch(`https://${lang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title)}`);
-        if(res.ok){
-          const data = await res.json();
-          if(data.thumbnail && data.thumbnail.source) url = data.thumbnail.source;
-        }
-      }
-    }
-  } catch(err){ url = null; }
-  autoPhotoCache[p.id] = url;
-  saveAutoPhotoCache();
-  return url;
+function loadJSON(key, fallback){
+  try{ const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; }
+  catch(e){ return fallback; }
 }
+function saveFavorites(){ try{ localStorage.setItem("fetta_favorites", JSON.stringify([...favorites])); }catch(e){} }
+function saveReviews(){ try{ localStorage.setItem("fetta_reviews", JSON.stringify(communityReviews)); }catch(e){} }
+function savePhotos(){ try{ localStorage.setItem("fetta_photos", JSON.stringify(placePhotos)); }catch(e){} }
+function saveAutoPhotoCache(){ try{ localStorage.setItem("fetta_autophotos", JSON.stringify(autoPhotoCache)); }catch(e){} }
 
 function starSVG(filled){
   return `<svg viewBox="0 0 24 24" ${filled ? 'fill="#E2461E" stroke="#E2461E"' : 'fill="none" stroke="#B8A791"'}><polygon points="12 2 15 9 22 9 16.5 14 18.5 21 12 17 5.5 21 7.5 14 2 9 9 9 12 2"/></svg>`;
 }
 function renderStars(el, value, onSelect){
+  if(!el) return;
   el.innerHTML = "";
   for(let s=1; s<=5; s++){
     const span = document.createElement("span");
@@ -330,20 +343,16 @@ function tierColor(id){
   const t = tierInfo(avg, count);
   return t.key==="or" ? "#E8B84B" : t.key==="argent" ? "#C7CDD6" : t.key==="bronze" ? "#C08552" : "#E2461E";
 }
-
 function markerIcon(id){
   const {avg} = communityStats(id);
   const color = tierColor(id);
-  const label = avg ? avg.toFixed(1) : "🍕";
+  const label = avg ? avg.toFixed(1) : "P";
   const svg = `
     <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 40 40">
       <path d="M20 2 L36 34 L4 34 Z" fill="${color}" stroke="#17110D" stroke-width="1.5"/>
       <text x="20" y="28" font-family="Work Sans, sans-serif" font-size="10" font-weight="700" fill="#17110D" text-anchor="middle">${label}</text>
     </svg>`;
-  return L.icon({
-    iconUrl: "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg),
-    iconSize: [36,36], iconAnchor: [18,36],
-  });
+  return L.icon({ iconUrl: "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg), iconSize: [36,36], iconAnchor: [18,36] });
 }
 
 function setStatus(msg, isError){
@@ -351,58 +360,27 @@ function setStatus(msg, isError){
   el.textContent = msg || "";
   el.classList.toggle("error", !!isError);
 }
-function setLoading(v){ document.getElementById("loading").style.display = v ? "flex" : "none"; }
+function setLoading(v, label){
+  document.getElementById("loading").style.display = v ? "flex" : "none";
+  if(label) document.getElementById("loadingLabel").textContent = label;
+}
 
-/* ---------- CARTE (Leaflet + tuiles CartoDB sombres, gratuites) ---------- */
+/* ---------- CARTE ---------- */
 function initMap(){
-  map = L.map("map", { zoomControl:true, attributionControl:true }).setView([48.8566, 2.3522], 13);
-  L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
-    subdomains: "abcd", maxZoom: 19,
-  }).addTo(map);
-  markersLayer = L.layerGroup().addTo(map);
-
-  renderTags();
-
-  if(navigator.geolocation){
-    navigator.geolocation.getCurrentPosition(
-      (pos) => { const loc = {lat:pos.coords.latitude, lng:pos.coords.longitude}; map.setView([loc.lat, loc.lng], 14); searchNearby(loc); },
-      () => { searchNearby({lat:48.8566, lng:2.3522}); },
-      { timeout: 5000 }
-    );
-  } else {
-    searchNearby({lat:48.8566, lng:2.3522});
+  try{
+    map = L.map("map", { zoomControl:true, attributionControl:true, minZoom:2 }).setView([48.8566, 2.3522], 13);
+    L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
+      attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
+      subdomains: "abcd", maxZoom: 19,
+    }).addTo(map);
+    markersLayer = L.layerGroup().addTo(map);
+    document.getElementById("locateBtn").disabled = false;
+  } catch(err){
+    document.getElementById("mapFallback").style.display = "flex";
+    setStatus("La carte n'a pas pu s'initialiser.", true);
+    return false;
   }
-
-  document.getElementById("locateBtn").addEventListener("click", () => {
-    setStatus("Localisation en cours…");
-    navigator.geolocation.getCurrentPosition(
-      (pos) => { const loc = {lat:pos.coords.latitude, lng:pos.coords.longitude}; map.setView([loc.lat, loc.lng], 14); searchNearby(loc); setStatus(""); },
-      () => setStatus("Impossible d'obtenir votre position — autorisez la géolocalisation.", true)
-    );
-  });
-
-  document.getElementById("citySearch").addEventListener("keydown", async (e) => {
-    if(e.key !== "Enter") return;
-    const q = e.target.value.trim();
-    if(!q) return;
-    setLoading(true); setStatus("");
-    try{
-      const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(q)}`);
-      const data = await res.json();
-      setLoading(false);
-      if(data && data[0]){
-        const loc = { lat: parseFloat(data[0].lat), lng: parseFloat(data[0].lon) };
-        map.setView([loc.lat, loc.lng], 14);
-        searchNearby(loc);
-      } else {
-        setStatus("Adresse introuvable, essayez une autre formulation.", true);
-      }
-    } catch(err){
-      setLoading(false);
-      setStatus("Recherche indisponible pour le moment, réessayez.", true);
-    }
-  });
+  return true;
 }
 
 function renderTags(){
@@ -418,13 +396,34 @@ function renderTags(){
   });
 }
 
-/* ---------- Recherche des pizzerias via Overpass (OpenStreetMap), gratuit, sans clé ---------- */
+/* ---------- Recherche des pizzerias (Overpass, avec miroir de secours) ---------- */
+const OVERPASS_ENDPOINTS = [
+  "https://overpass-api.de/api/interpreter",
+  "https://overpass.kumi.systems/api/interpreter",
+];
+
+async function fetchOverpass(query){
+  let lastErr = null;
+  for(const endpoint of OVERPASS_ENDPOINTS){
+    try{
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      const res = await fetch(endpoint, { method:"POST", body:"data=" + encodeURIComponent(query), signal: controller.signal });
+      clearTimeout(timeout);
+      if(!res.ok) throw new Error("HTTP " + res.status);
+      return await res.json();
+    } catch(err){ lastErr = err; }
+  }
+  throw lastErr || new Error("Overpass indisponible");
+}
+
 async function searchNearby(loc){
   lastCenter = loc;
-  setLoading(true); setStatus("");
+  setLoading(true, "Recherche des pizzerias…");
+  setStatus("");
   const radius = 3000;
   const query = `
-    [out:json][timeout:25];
+    [out:json][timeout:20];
     (
       node["amenity"="restaurant"]["cuisine"~"pizza",i](around:${radius},${loc.lat},${loc.lng});
       way["amenity"="restaurant"]["cuisine"~"pizza",i](around:${radius},${loc.lat},${loc.lng});
@@ -434,15 +433,11 @@ async function searchNearby(loc){
     out center tags;
   `;
   try{
-    const res = await fetch("https://overpass-api.de/api/interpreter", {
-      method: "POST", body: "data=" + encodeURIComponent(query),
-    });
-    if(!res.ok) throw new Error("overpass error");
-    const data = await res.json();
+    const data = await fetchOverpass(query);
     setLoading(false);
     const places = (data.elements || []).map(el => {
       const lat = el.lat || (el.center && el.center.lat);
-      const lng = el.lon || (el.center && el.center.lng) || (el.center && el.center.lon);
+      const lng = el.lon || (el.center && el.center.lon);
       const tags = el.tags || {};
       const addrParts = [tags["addr:housenumber"], tags["addr:street"]].filter(Boolean).join(" ");
       const cityPart = [tags["addr:postcode"], tags["addr:city"]].filter(Boolean).join(" ");
@@ -454,7 +449,6 @@ async function searchNearby(loc){
         phone: tags.phone || tags["contact:phone"] || "",
         website: tags.website || tags["contact:website"] || "",
         opening_hours: tags.opening_hours || "",
-        cuisine: tags.cuisine || "",
         image: tags.image || "",
         wikimedia_commons: tags.wikimedia_commons || "",
         wikipedia: tags.wikipedia || "",
@@ -467,9 +461,13 @@ async function searchNearby(loc){
     if(!places.length) setStatus("Aucune pizzeria référencée sur OpenStreetMap dans ce secteur.");
   } catch(err){
     setLoading(false);
-    setStatus("Recherche indisponible (Overpass API surchargée) — réessayez dans quelques secondes.", true);
     lastResults = [];
     renderResultsList();
+    const el = document.getElementById("resultsList");
+    el.innerHTML = `<p class="empty">Recherche indisponible pour le moment (serveur Overpass surchargé, ou requêtes bloquées si le fichier est ouvert en local).</p>
+      <button class="retry-btn" id="retryBtn">Réessayer</button>`;
+    document.getElementById("retryBtn").addEventListener("click", () => searchNearby(loc));
+    setStatus("Échec de la recherche — voir le bouton « Réessayer » ci-dessous.", true);
   }
 }
 
@@ -500,10 +498,9 @@ function renderResultsList(){
   el.innerHTML = list.map(p => {
     const photos = placePhotos[p.id] || [];
     const isFav = favorites.has(p.id);
-    const {avg} = communityStats(p.id);
     return `
     <div class="rcard" data-id="${p.id}">
-      ${photos[0] ? `<img src="${photos[0]}" alt="${p.name}">` : `<div style="width:64px;height:64px;border-radius:10px;background:var(--bg); display:flex; align-items:center; justify-content:center; font-size:22px;">🍕</div>`}
+      ${photos[0] ? `<img src="${photos[0]}" alt="${p.name}">` : `<div style="width:64px;height:64px;border-radius:10px;background:var(--bg); display:flex; align-items:center; justify-content:center; color:var(--tomato); font-weight:700;">🍕</div>`}
       <div class="rc-info">
         <h4>${p.name}</h4>
         <p>${p.address}</p>
@@ -530,6 +527,34 @@ function toggleFav(id){
 
 document.getElementById("sheetHandle").addEventListener("click", () => document.getElementById("sheet").classList.toggle("expanded"));
 
+/* ---------- Auto-photo Wikimedia/Wikipédia ---------- */
+async function getAutoPhoto(p){
+  if(autoPhotoCache[p.id] !== undefined) return autoPhotoCache[p.id];
+  let url = null;
+  try{
+    if(p.image){
+      url = p.image;
+    } else if(p.wikimedia_commons){
+      const file = p.wikimedia_commons.replace(/^File:/, "");
+      url = `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(file)}?width=500`;
+    } else if(p.wikipedia){
+      const idx = p.wikipedia.indexOf(":");
+      const lang = idx > -1 ? p.wikipedia.slice(0, idx) : null;
+      const title = idx > -1 ? p.wikipedia.slice(idx+1) : null;
+      if(lang && title){
+        const res = await fetch(`https://${lang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title)}`);
+        if(res.ok){
+          const data = await res.json();
+          if(data.thumbnail && data.thumbnail.source) url = data.thumbnail.source;
+        }
+      }
+    }
+  } catch(err){ url = null; }
+  autoPhotoCache[p.id] = url;
+  saveAutoPhotoCache();
+  return url;
+}
+
 /* ---------- DÉTAIL ---------- */
 async function openDetail(id){
   currentId = id;
@@ -549,10 +574,10 @@ async function openDetail(id){
   const osmEditUrl = `https://www.openstreetmap.org/edit?${p.osmType}=${p.osmId}`;
   document.getElementById("d-hours").innerHTML = p.opening_hours
     ? p.opening_hours
-    : `Non renseigné <a href="${osmEditUrl}" target="_blank" style="color:var(--tomato);">— compléter sur OpenStreetMap</a>`;
+    : `Non renseigné <a href="${osmEditUrl}" target="_blank" rel="noopener" style="color:var(--tomato);">— compléter sur OpenStreetMap</a>`;
   document.getElementById("d-phone").innerHTML = p.phone
     ? p.phone
-    : `Non renseigné <a href="${osmEditUrl}" target="_blank" style="color:var(--tomato);">— compléter sur OpenStreetMap</a>`;
+    : `Non renseigné <a href="${osmEditUrl}" target="_blank" rel="noopener" style="color:var(--tomato);">— compléter sur OpenStreetMap</a>`;
 
   document.getElementById("d-directions").href = `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}`;
   const webEl = document.getElementById("d-website");
@@ -564,7 +589,6 @@ async function openDetail(id){
   document.getElementById("reviewform").style.display = "none";
   document.getElementById("detail").classList.add("active");
 
-  // si aucune photo communautaire, tente une vraie photo publique (Wikimedia/Wikipédia)
   if(!photos.length){
     const auto = await getAutoPhoto(p);
     if(currentId === id && auto){
@@ -574,10 +598,11 @@ async function openDetail(id){
   }
 }
 
-function renderPhotosGrid(id){
+function renderPhotosGrid(id, autoUrl){
   const photos = placePhotos[id] || [];
   const grid = document.getElementById("d-photos");
-  grid.innerHTML = photos.map(ph => `<img src="${ph}" alt="photo">`).join("") + `
+  const autoTile = autoUrl ? `<div style="position:relative;"><img src="${autoUrl}" alt="photo"><span style="position:absolute; bottom:6px; left:6px; background:rgba(23,17,13,0.75); color:var(--text-muted); font-size:9px; padding:2px 6px; border-radius:999px;">Wikimedia</span></div>` : "";
+  grid.innerHTML = autoTile + photos.map(ph => `<img src="${ph}" alt="photo">`).join("") + `
     <button class="addmenu" id="addPhotoBtn">
       <svg viewBox="0 0 24 24" width="20" height="20"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2Z"/><circle cx="12" cy="13" r="4"/></svg>
       Ajouter une photo
@@ -592,9 +617,7 @@ document.getElementById("mainPhotoInput").addEventListener("change", (e) => {
     savePhotos();
     renderPhotosGrid(currentId);
     renderResultsList();
-    if(document.getElementById("d-img").src.endsWith("#") || !document.getElementById("d-img").src){
-      document.getElementById("d-img").src = placePhotos[currentId][0];
-    }
+    document.getElementById("d-img").src = placePhotos[currentId][0];
   };
   reader.readAsDataURL(file);
 });
@@ -662,7 +685,54 @@ document.getElementById("favToggleBtn").addEventListener("click", () => {
   document.getElementById("sheet").classList.add("expanded");
 });
 
-initMap();
+async function doCitySearch(){
+  const q = document.getElementById("citySearch").value.trim();
+  if(!q) return;
+  setLoading(true, "Localisation…"); setStatus("");
+  try{
+    const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(q)}`);
+    if(!res.ok) throw new Error("HTTP " + res.status);
+    const data = await res.json();
+    if(data && data[0]){
+      const loc = { lat: parseFloat(data[0].lat), lng: parseFloat(data[0].lon) };
+      map.setView([loc.lat, loc.lng], 14);
+      searchNearby(loc);
+    } else {
+      setLoading(false);
+      setStatus("Adresse introuvable, essayez une autre formulation.", true);
+    }
+  } catch(err){
+    setLoading(false);
+    setStatus("Recherche de ville indisponible pour le moment, réessayez.", true);
+  }
+}
+document.getElementById("citySearch").addEventListener("keydown", (e) => { if(e.key === "Enter") doCitySearch(); });
+document.getElementById("citySearchBtn").addEventListener("click", doCitySearch);
+
+document.getElementById("locateBtn").addEventListener("click", () => {
+  if(!navigator.geolocation){ setStatus("Géolocalisation non disponible sur ce navigateur.", true); return; }
+  setStatus("Localisation en cours…");
+  navigator.geolocation.getCurrentPosition(
+    (pos) => { const loc = {lat:pos.coords.latitude, lng:pos.coords.longitude}; map.setView([loc.lat, loc.lng], 14); searchNearby(loc); setStatus(""); },
+    () => setStatus("Impossible d'obtenir votre position — autorisez la géolocalisation dans le navigateur.", true)
+  );
+});
+
+/* ---------- INIT ---------- */
+renderTags();
+if(initMap()){
+  if(navigator.geolocation){
+    navigator.geolocation.getCurrentPosition(
+      (pos) => { const loc = {lat:pos.coords.latitude, lng:pos.coords.longitude}; map.setView([loc.lat, loc.lng], 14); searchNearby(loc); },
+      () => { searchNearby({lat:48.8566, lng:2.3522}); },
+      { timeout: 5000 }
+    );
+  } else {
+    searchNearby({lat:48.8566, lng:2.3522});
+  }
+}
+
+} // fin runApp
 </script>
 </body>
 </html>
