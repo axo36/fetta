@@ -235,7 +235,9 @@
         <div class="stat"><div class="val" id="statAvis">0</div><div class="lbl">Avis</div></div>
         <div class="stat"><div class="val" id="statFav">0</div><div class="lbl">Favoris</div></div>
         <div class="stat"><div class="val" id="statPhotos">0</div><div class="lbl">Photos</div></div>
+        <div class="stat"><div class="val" id="statPoints">0</div><div class="lbl">Points</div></div>
       </div>
+      <div id="badgeRow" style="display:flex; gap:8px; flex-wrap:wrap; margin-top:14px;"></div>
       <div class="legend">
         <h4>Les niveaux Fetta</h4>
         <p class="sub">Calculés uniquement à partir des avis laissés dans l'appli — pas d'invention, pas de note achetée.</p>
@@ -339,6 +341,34 @@ function myReviewedIds(){ return loadJSON("fetta_my_reviews", []); }
 function hasReviewed(id){ return myReviewedIds().includes(id); }
 function markReviewed(id){ const l = myReviewedIds(); if(!l.includes(id)){ l.push(id); try{ localStorage.setItem("fetta_my_reviews", JSON.stringify(l)); }catch(e){} } }
 
+/* ---------- Points & récompenses ---------- */
+function getPoints(){ return loadJSON("fetta_points", 0); }
+function addPoints(n){ const p = getPoints() + n; try{ localStorage.setItem("fetta_points", JSON.stringify(p)); }catch(e){} return p; }
+function userBadges(){
+  const reviews = myReviewedIds().length;
+  const photos = Object.values(placePhotos).reduce((n,arr)=>n+arr.length,0);
+  const badges = [];
+  if(reviews>=1) badges.push({label:"Premier avis", icon:"🍕"});
+  if(reviews>=5) badges.push({label:"Habitué", icon:"🔥"});
+  if(reviews>=10) badges.push({label:"Ambassadeur", icon:"⭐"});
+  if(photos>=1) badges.push({label:"Premier cliché", icon:"📷"});
+  if(photos>=5) badges.push({label:"Chasseur de photos", icon:"🎯"});
+  return badges;
+}
+function showRewardToast(msg, points){
+  let el = document.getElementById("rewardToast");
+  if(!el){
+    el = document.createElement("div");
+    el.id = "rewardToast";
+    el.style.cssText = "position:absolute; left:16px; right:16px; top:-80px; z-index:60; background:var(--basil); color:var(--bg); border-radius:14px; padding:12px 14px; font-weight:700; font-size:13px; display:flex; align-items:center; gap:10px; box-shadow:0 10px 30px rgba(0,0,0,0.4); transition:top .4s cubic-bezier(.34,1.56,.64,1);";
+    document.getElementById("main").appendChild(el);
+  }
+  el.innerHTML = `<span style="font-size:18px;">🎉</span><span>${msg}${points ? ` · <strong>+${points} pts</strong>` : ""}</span>`;
+  requestAnimationFrame(() => { el.style.top = "14px"; });
+  clearTimeout(el._t);
+  el._t = setTimeout(() => { el.style.top = "-80px"; }, 3200);
+}
+
 function starSVG(f){ return `<svg viewBox="0 0 24 24" ${f?'fill="#E2461E" stroke="#E2461E"':'fill="none" stroke="#B8A791"'}><polygon points="12 2 15 9 22 9 16.5 14 18.5 21 12 17 5.5 21 7.5 14 2 9 9 9 12 2"/></svg>`; }
 function renderStars(el, value, onSelect){
   if(!el) return; el.innerHTML = "";
@@ -396,8 +426,28 @@ function initMap(){
     L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", { attribution:'&copy; OpenStreetMap contributors &copy; CARTO', subdomains:"abcd", maxZoom:19 }).addTo(map);
     markersLayer = L.layerGroup().addTo(map);
     document.getElementById("locateBtn").disabled = false;
+    bindMapAutoSearch();
   } catch(e){ document.getElementById("mapFallback").style.display="flex"; return false; }
   return true;
+}
+
+/* Recherche automatiquement la nouvelle zone quand on déplace/zoome la carte,
+   avec un délai (debounce) pour ne pas relancer une recherche à chaque pixel. */
+let moveTimer = null;
+let searchInFlight = false;
+function bindMapAutoSearch(){
+  map.on("moveend", () => {
+    if(currentScreen !== "map") return; // on ne recherche que quand on regarde la carte
+    const c = map.getCenter();
+    const newCenter = { lat: c.lat, lng: c.lng };
+    if(lastCenter && dist(lastCenter, newCenter) < 0.015 ) return; // déplacement trop petit, pas la peine
+    clearTimeout(moveTimer);
+    moveTimer = setTimeout(() => {
+      if(searchInFlight) return;
+      searchInFlight = true;
+      searchNearby(newCenter).finally(() => { searchInFlight = false; });
+    }, 700);
+  });
 }
 function renderMarkers(places){
   markersLayer.clearLayers();
@@ -614,6 +664,8 @@ document.getElementById("mainPhotoInput").addEventListener("change",(e)=>{
     if(currentScreen==="favoris") renderFavList();
     document.getElementById("d-img").src = placePhotos[currentId][0];
     renderProfil();
+    addPoints(5);
+    showRewardToast("Photo ajoutée, merci !", 5);
   };
   reader.readAsDataURL(file);
 });
@@ -648,6 +700,7 @@ document.getElementById("publishReviewBtn").addEventListener("click", ()=>{
   const review={ id:"r"+Date.now(), user:name, rating:draftRating, text, photo:draftPhotoData };
   communityReviews[currentId]=[review, ...(communityReviews[currentId]||[])];
   saveReviews(); markReviewed(currentId);
+  const totalPts = addPoints(10);
   document.getElementById("draftText").value=""; document.getElementById("draftName").value="";
   draftPhotoData=null; draftRating=5; document.getElementById("draftPhotoLabel").textContent="Ajouter une photo";
   bindDraftStars(); document.getElementById("reviewform").style.display="none";
@@ -658,6 +711,7 @@ document.getElementById("publishReviewBtn").addEventListener("click", ()=>{
   document.getElementById("d-medal").innerHTML=medalHTML(currentId);
   updateReviewButton(currentId);
   renderMarkers(lastResults); renderExploreList(); renderProfil();
+  showRewardToast("Merci pour votre avis !", 10);
 });
 
 /* ---------- PROFIL ---------- */
@@ -665,6 +719,13 @@ function renderProfil(){
   document.getElementById("statAvis").textContent = myReviewedIds().length;
   document.getElementById("statFav").textContent = Object.keys(favoritesData).length;
   document.getElementById("statPhotos").textContent = Object.values(placePhotos).reduce((n,arr)=>n+arr.length,0);
+  document.getElementById("statPoints").textContent = getPoints();
+  const badges = userBadges();
+  const row = document.getElementById("badgeRow");
+  row.innerHTML = badges.length ? badges.map(b => `
+    <div style="display:flex; align-items:center; gap:6px; background:var(--surface); border:1px solid var(--line); border-radius:999px; padding:6px 12px;">
+      <span style="font-size:14px;">${b.icon}</span><span style="font-size:12px; font-weight:600; color:var(--cream);">${b.label}</span>
+    </div>`).join("") : `<p class="empty" style="padding:0;">Laissez un avis ou ajoutez une photo pour débloquer votre premier badge.</p>`;
 }
 
 /* ---------- RECHERCHE VILLE / GÉOLOCALISATION ---------- */
