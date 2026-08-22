@@ -122,6 +122,31 @@
   }
   #mapLegend span{display:flex; align-items:center; gap:6px; font-size:10.5px; color:var(--text-muted);}
   .legend-swatch{width:9px; height:9px; border-radius:50%; flex-shrink:0;}
+
+  /* carte de navigation GPS */
+  .navcard{
+    position:absolute; left:12px; right:12px; top:12px; z-index:7; display:none;
+    background:linear-gradient(180deg, #241a13, #1c140f); border:1px solid var(--line);
+    border-radius:18px; padding:14px; box-shadow:0 12px 34px rgba(0,0,0,0.55);
+  }
+  .navcard-top{display:flex; align-items:center; gap:12px;}
+  .navcard-icon{
+    width:46px; height:46px; border-radius:14px; background:var(--tomato); color:var(--cream);
+    display:flex; align-items:center; justify-content:center; flex-shrink:0; transition:transform .3s ease;
+  }
+  .navcard-icon svg{stroke:var(--cream);}
+  .navcard-text{flex:1; min-width:0;}
+  .navcard-text strong{display:block; font-family:'Fraunces'; font-size:15.5px; color:var(--cream); line-height:1.25;}
+  .navcard-text span{display:block; font-size:12px; color:var(--or); font-weight:700; margin-top:2px;}
+  .navcard-close{background:none; border:none; color:var(--text-muted); font-size:16px; cursor:pointer; flex-shrink:0; padding:4px;}
+  .navcard-stats{
+    display:flex; justify-content:space-between; margin-top:12px; padding-top:10px;
+    border-top:1px solid var(--line); font-size:12px; color:var(--text-muted); font-weight:600;
+  }
+  .navcard-fallback{
+    display:block; margin-top:10px; text-align:center; background:var(--tomato); color:var(--cream);
+    border-radius:10px; padding:9px; text-decoration:none; font-size:12.5px; font-weight:700;
+  }
   #mapcard{position:absolute; left:14px; right:14px; bottom:14px; z-index:5; display:none;}
   #mapcard .inner{display:flex; gap:12px; background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:10px; cursor:pointer;}
   #mapcard img{width:60px; height:60px; object-fit:cover; border-radius:10px; flex-shrink:0;}
@@ -573,8 +598,48 @@ function initMap(){
 }
 
 let routeLine = null;
+let routeLineCasing = null;
 let userLastKnownLoc = null;
 let guidanceWatchId = null;
+let currentRouteSteps = [];
+let currentStepIndex = 0;
+let currentRouteDestination = null;
+
+const MANEUVER_ARROW = `<svg viewBox="0 0 24 24" width="26" height="26"><path d="M12 19V5M12 5l-6 6M12 5l6 6"/></svg>`;
+const MANEUVER_FLAG = `<svg viewBox="0 0 24 24" width="24" height="24"><path d="M5 21V4h13l-3 4 3 4H5"/></svg>`;
+const MANEUVER_ROUNDABOUT = `<svg viewBox="0 0 24 24" width="24" height="24"><circle cx="12" cy="12" r="7"/><path d="M12 5v4M19 12l-3-2"/></svg>`;
+
+function maneuverIcon(step){
+  const m = step.maneuver;
+  if(m.type === "arrive") return { html: MANEUVER_FLAG, rotate: 0 };
+  if(m.type === "roundabout" || m.type === "rotary") return { html: MANEUVER_ROUNDABOUT, rotate: 0 };
+  const rot = { "right":90, "left":-90, "slight right":45, "slight left":-45, "sharp right":135, "sharp left":-135, "uturn":180, "straight":0 };
+  return { html: MANEUVER_ARROW, rotate: rot[m.modifier] ?? 0 };
+}
+function maneuverLabel(step){
+  const m = step.maneuver;
+  const street = step.name ? ` sur ${step.name}` : "";
+  if(m.type === "depart") return `Départ${street}`;
+  if(m.type === "arrive") return "Vous êtes arrivé·e à destination";
+  if(m.type === "roundabout" || m.type === "rotary") return `Prenez le rond-point${street}`;
+  if(m.type === "merge") return `Rejoignez${street}`;
+  if(m.type === "fork") return (m.modifier === "left" ? `Restez à gauche${street}` : `Restez à droite${street}`);
+  if(m.type === "end of road") return (m.modifier === "left" ? `Au bout de la route, à gauche${street}` : `Au bout de la route, à droite${street}`);
+  if(m.type === "new name") return `Continuez${street}`;
+  const labels = {
+    "right":`Tournez à droite${street}`, "left":`Tournez à gauche${street}`,
+    "slight right":`Légèrement à droite${street}`, "slight left":`Légèrement à gauche${street}`,
+    "sharp right":`Virage serré à droite${street}`, "sharp left":`Virage serré à gauche${street}`,
+    "uturn":`Faites demi-tour${street}`, "straight":`Continuez tout droit${street}`,
+  };
+  return labels[m.modifier] || `Continuez${street}`;
+}
+function fmtDist(m){ return m < 1000 ? `${Math.round(m/10)*10} m` : `${(m/1000).toFixed(1)} km`; }
+function fmtEta(seconds){
+  const d = new Date(Date.now() + seconds*1000);
+  return d.toLocaleTimeString("fr-FR", { hour:"2-digit", minute:"2-digit" });
+}
+
 async function showRoute(p){
   switchScreen("map");
   if(!userLastKnownLoc){
@@ -582,8 +647,9 @@ async function showRoute(p){
     return;
   }
   setLoading(true, "Calcul de l'itinéraire…");
+  currentRouteDestination = p;
   try{
-    const url = `https://router.project-osrm.org/route/v1/driving/${userLastKnownLoc.lng},${userLastKnownLoc.lat};${p.lng},${p.lat}?overview=full&geometries=geojson`;
+    const url = `https://router.project-osrm.org/route/v1/driving/${userLastKnownLoc.lng},${userLastKnownLoc.lat};${p.lng},${p.lat}?overview=full&geometries=geojson&steps=true`;
     const controller = new AbortController();
     const t = setTimeout(() => controller.abort(), 8000);
     const res = await fetch(url, { signal: controller.signal });
@@ -593,24 +659,74 @@ async function showRoute(p){
     setLoading(false);
     if(!data.routes || !data.routes[0]) throw new Error("no route");
     const route = data.routes[0];
+    currentRouteSteps = route.legs[0].steps;
+    currentStepIndex = 0;
     const coords = route.geometry.coordinates.map(c => [c[1], c[0]]);
     if(routeLine) map.removeLayer(routeLine);
-    routeLine = L.polyline(coords, { color: "#E2461E", weight: 5, opacity: 0.85 }).addTo(map);
-    map.fitBounds(routeLine.getBounds(), { padding: [40,40] });
-    const mins = Math.round(route.duration/60);
-    const km = (route.distance/1000).toFixed(1);
-    showRouteBanner(`${mins} min · ${km} km jusqu'à ${p.name}`, p);
+    if(routeLineCasing) map.removeLayer(routeLineCasing);
+    routeLineCasing = L.polyline(coords, { color: "#17110D", weight: 9, opacity: 0.6, lineCap:"round" }).addTo(map);
+    routeLine = L.polyline(coords, { color: "#E2461E", weight: 5, opacity: 0.95, lineCap:"round" }).addTo(map);
+    map.fitBounds(routeLine.getBounds(), { padding: [50,50] });
+    renderNavCard(route.duration, route.distance);
     startLiveGuidance(p);
   } catch(err){
     setLoading(false);
-    // Le service gratuit d'itinéraire a échoué : on propose immédiatement le repli externe,
-    // plutôt que de laisser l'utilisateur bloqué sans solution.
-    showRouteBanner(`Itinéraire en direct indisponible pour l'instant.`, p, true);
+    renderNavCard(null, null, true, p);
   }
 }
 
-/* Suit ta position en direct (comme un GPS) tant que l'itinéraire est ouvert :
-   le point bleu bouge sur la carte au fur et à mesure que tu te déplaces. */
+function renderNavCard(totalDuration, totalDistance, failed, place){
+  let el = document.getElementById("navCard");
+  if(!el){
+    el = document.createElement("div");
+    el.id = "navCard";
+    el.className = "navcard";
+    document.getElementById("screen-map").appendChild(el);
+  }
+  el.style.display = "block";
+
+  if(failed){
+    const fallbackUrl = place ? `https://www.google.com/maps/dir/?api=1&destination=${place.lat},${place.lng}` : "#";
+    el.innerHTML = `
+      <div class="navcard-top">
+        <div class="navcard-icon" style="background:var(--surface);">⚠️</div>
+        <div class="navcard-text"><strong>Itinéraire en direct indisponible</strong><span>Service de routage gratuit surchargé</span></div>
+        <button id="navCloseBtn" class="navcard-close">✕</button>
+      </div>
+      <a href="${fallbackUrl}" target="_blank" rel="noopener" class="navcard-fallback">Ouvrir dans Google Maps →</a>`;
+    document.getElementById("navCloseBtn").addEventListener("click", () => closeNav());
+    return;
+  }
+
+  const step = currentRouteSteps[currentStepIndex];
+  const icon = maneuverIcon(step);
+  const remainingSteps = currentRouteSteps.slice(currentStepIndex);
+  const remainingDist = remainingSteps.reduce((s,st)=>s+st.distance, 0);
+  const remainingDur = remainingSteps.reduce((s,st)=>s+st.duration, 0);
+
+  el.innerHTML = `
+    <div class="navcard-top">
+      <div class="navcard-icon" style="transform:rotate(${icon.rotate}deg);">${icon.html}</div>
+      <div class="navcard-text"><strong id="navInstruction">${maneuverLabel(step)}</strong><span id="navStepDist">${fmtDist(step.distance)}</span></div>
+      <button id="navCloseBtn" class="navcard-close">✕</button>
+    </div>
+    <div class="navcard-stats">
+      <span>🕒 Arrivée ${fmtEta(remainingDur)}</span>
+      <span id="navRemaining">${Math.round(remainingDur/60)} min · ${fmtDist(remainingDist)}</span>
+    </div>`;
+  document.getElementById("navCloseBtn").addEventListener("click", () => closeNav());
+}
+
+function closeNav(){
+  if(routeLine){ map.removeLayer(routeLine); routeLine = null; }
+  if(routeLineCasing){ map.removeLayer(routeLineCasing); routeLineCasing = null; }
+  stopLiveGuidance();
+  const el = document.getElementById("navCard");
+  if(el) el.style.display = "none";
+}
+
+/* Suit ta position en direct et avance dans les instructions de virage
+   au fur et à mesure que tu approches de chaque étape — comme un vrai GPS. */
 function startLiveGuidance(destination){
   stopLiveGuidance();
   if(!navigator.geolocation || !navigator.geolocation.watchPosition) return;
@@ -618,46 +734,45 @@ function startLiveGuidance(destination){
     (pos) => {
       const loc = { lat: pos.coords.latitude, lng: pos.coords.longitude };
       setUserPosition(loc);
-      const remainingKm = distKm(loc, destination);
-      const banner = document.getElementById("routeBanner");
-      if(banner && banner.style.display !== "none"){
-        const span = banner.querySelector("span");
-        if(span) span.textContent = `🧭 ${remainingKm < 1 ? Math.round(remainingKm*1000)+" m" : remainingKm.toFixed(1)+" km"} restants jusqu'à ${destination.name}`;
+      if(!currentRouteSteps.length) return;
+
+      // Avance à l'étape suivante si on est tout près du point de la prochaine manœuvre.
+      const next = currentRouteSteps[currentStepIndex + 1];
+      if(next){
+        const nextLoc = { lat: next.maneuver.location[1], lng: next.maneuver.location[0] };
+        if(distKm(loc, nextLoc) * 1000 < 30 && currentStepIndex < currentRouteSteps.length - 1){
+          currentStepIndex++;
+        }
       }
-      if(remainingKm * 1000 < 40){
-        showRewardToast(`Vous êtes arrivé chez ${destination.name} ! Pensez à laisser un avis.`);
-        stopLiveGuidance();
+      const step = currentRouteSteps[currentStepIndex];
+      const instrEl = document.getElementById("navInstruction");
+      const distEl = document.getElementById("navStepDist");
+      const remainEl = document.getElementById("navRemaining");
+      if(instrEl){
+        instrEl.textContent = maneuverLabel(step);
+        const stepLoc = { lat: step.maneuver.location[1], lng: step.maneuver.location[0] };
+        const distToStep = currentStepIndex === currentRouteSteps.length - 1
+          ? distKm(loc, currentRouteDestination) * 1000
+          : distKm(loc, { lat: currentRouteSteps[currentStepIndex+1].maneuver.location[1], lng: currentRouteSteps[currentStepIndex+1].maneuver.location[0] }) * 1000;
+        distEl.textContent = fmtDist(distToStep);
+        const remaining = currentRouteSteps.slice(currentStepIndex);
+        const remDur = remaining.reduce((s,st)=>s+st.duration,0);
+        const remDist = remaining.reduce((s,st)=>s+st.distance,0);
+        if(remainEl) remainEl.textContent = `${Math.round(remDur/60)} min · ${fmtDist(remDist)}`;
+      }
+
+      const arrivalDist = distKm(loc, destination) * 1000;
+      if(arrivalDist < 35){
+        showRewardToast(`Vous êtes arrivé·e chez ${destination.name} ! Pensez à laisser un avis.`);
+        closeNav();
       }
     },
     () => {},
-    { enableHighAccuracy: true, maximumAge: 5000 }
+    { enableHighAccuracy: true, maximumAge: 4000 }
   );
 }
 function stopLiveGuidance(){
   if(guidanceWatchId !== null && navigator.geolocation.clearWatch){ navigator.geolocation.clearWatch(guidanceWatchId); guidanceWatchId = null; }
-}
-function showRouteBanner(text, place, failed){
-  let el = document.getElementById("routeBanner");
-  if(!el){
-    el = document.createElement("div");
-    el.id = "routeBanner";
-    el.style.cssText = "position:absolute; left:14px; right:14px; top:14px; z-index:6; background:var(--surface); border:1px solid var(--tomato); border-radius:14px; padding:10px 14px; font-size:13px; font-weight:600; color:var(--cream);";
-    document.getElementById("screen-map").appendChild(el);
-  }
-  const fallbackUrl = place ? `https://www.google.com/maps/dir/?api=1&destination=${place.lat},${place.lng}` : "#";
-  el.innerHTML = `
-    <div style="display:flex; align-items:center; justify-content:space-between;">
-      <span>🧭 ${text}</span>
-      <button id="clearRouteBtn" style="background:none; border:none; color:var(--text-muted); cursor:pointer; font-size:16px;">✕</button>
-    </div>
-    ${failed ? `<a href="${fallbackUrl}" target="_blank" rel="noopener" style="display:block; margin-top:8px; text-align:center; background:var(--tomato); color:var(--cream); border-radius:8px; padding:8px; text-decoration:none; font-size:12.5px;">Ouvrir l'itinéraire dans Google Maps →</a>` : ""}
-  `;
-  el.style.display = "block";
-  document.getElementById("clearRouteBtn").addEventListener("click", () => {
-    if(routeLine){ map.removeLayer(routeLine); routeLine = null; }
-    stopLiveGuidance();
-    el.style.display = "none";
-  });
 }
 
 let userPosMarker = null;
@@ -707,11 +822,13 @@ function renderMapCard(p){
 
 /* ---------- RECHERCHE (OpenStreetMap / Overpass, avec miroir de secours) ---------- */
 const OVERPASS_ENDPOINTS = ["https://overpass-api.de/api/interpreter","https://overpass.kumi.systems/api/interpreter"];
-async function fetchOverpass(query){
+let overpassRequestToken = 0;
+async function fetchOverpass(query, myToken){
   let lastErr=null;
   for(const ep of OVERPASS_ENDPOINTS){
+    if(myToken !== overpassRequestToken) throw new Error("superseded");
     try{
-      const ctrl = new AbortController(); const t = setTimeout(()=>ctrl.abort(), 12000);
+      const ctrl = new AbortController(); const t = setTimeout(()=>ctrl.abort(), 7000);
       const res = await fetch(ep, { method:"POST", body:"data="+encodeURIComponent(query), signal:ctrl.signal });
       clearTimeout(t);
       if(!res.ok) throw new Error("HTTP "+res.status);
@@ -725,15 +842,17 @@ async function searchNearby(loc, radius){
   const previousResults = lastResults;
   const previousRadius = currentRadius;
   lastCenter = loc;
-  const targetRadius = radius || 3000;
+  const targetRadius = radius || 2000;
   const isExpansion = previousResults.length > 0 && targetRadius > previousRadius;
   currentRadius = targetRadius;
+  const myToken = ++overpassRequestToken;
   if(!isExpansion) setLoading(true, "Recherche des pizzerias…");
   setStatus("");
   const r = currentRadius;
-  const query = `[out:json][timeout:25];(node["amenity"="restaurant"]["cuisine"~"pizza",i](around:${r},${loc.lat},${loc.lng});way["amenity"="restaurant"]["cuisine"~"pizza",i](around:${r},${loc.lat},${loc.lng});node["shop"="pizza"](around:${r},${loc.lat},${loc.lng});node["amenity"="fast_food"]["cuisine"~"pizza",i](around:${r},${loc.lat},${loc.lng}););out center tags;`;
+  const query = `[out:json][timeout:15];(node["amenity"="restaurant"]["cuisine"~"pizza",i](around:${r},${loc.lat},${loc.lng});way["amenity"="restaurant"]["cuisine"~"pizza",i](around:${r},${loc.lat},${loc.lng});node["shop"="pizza"](around:${r},${loc.lat},${loc.lng});node["amenity"="fast_food"]["cuisine"~"pizza",i](around:${r},${loc.lat},${loc.lng}););out center tags;`;
   try{
-    const data = await fetchOverpass(query);
+    const data = await fetchOverpass(query, myToken);
+    if(myToken !== overpassRequestToken) return; // une recherche plus récente a pris le relais
     setLoading(false);
     const places = (data.elements||[]).map(el=>{
       const lat = el.lat || (el.center && el.center.lat);
@@ -757,6 +876,7 @@ async function searchNearby(loc, radius){
     if(!places.length && !isExpansion) setStatus("Aucune pizzeria référencée sur OpenStreetMap dans ce secteur.");
     if(isExpansion && places.length <= previousResults.length) setStatus("Aucune pizzeria supplémentaire trouvée en élargissant — essayez encore, ou ajoutez le lieu manquant sur OpenStreetMap.");
   } catch(err){
+    if(myToken !== overpassRequestToken || err.message === "superseded") return;
     setLoading(false);
     if(isExpansion){
       // On garde les résultats déjà affichés, on ne casse rien : juste un message discret.
@@ -876,12 +996,11 @@ function renderExploreList(){
 /* Défilement infini : en approchant du bas de la liste, élargit automatiquement
    la zone de recherche pour trouver plus de pizzerias, sans bouton à cliquer. */
 let infiniteLoadInFlight = false;
-document.getElementById("exploreList").addEventListener("scroll", () => {
+document.getElementById("screen-explore").addEventListener("scroll", () => {
   if(currentScreen !== "explore" || infiniteLoadInFlight || !lastCenter) return;
-  const el = document.getElementById("exploreList");
-  if(el.scrollTop + el.clientHeight >= el.scrollHeight - 120){
+  const el = document.getElementById("screen-explore");
+  if(el.scrollTop + el.clientHeight >= el.scrollHeight - 150){
     infiniteLoadInFlight = true;
-    // Chaque palier élargit un peu plus (3km, puis 6km, 10km, 15km, 21km...) pour rester performant même très loin.
     const nextRadius = currentRadius + Math.min(3000 + Math.floor(currentRadius/10000)*2000, 10000);
     searchNearby(lastCenter, nextRadius).finally(() => { infiniteLoadInFlight = false; });
   }
