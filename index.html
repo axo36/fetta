@@ -294,6 +294,16 @@
         <div class="stat"><div class="val" id="statPhotos">0</div><div class="lbl">Photos</div></div>
         <div class="stat"><div class="val" id="statPoints">0</div><div class="lbl">Points</div></div>
       </div>
+      <div class="legend" style="margin-top:16px;">
+        <div style="display:flex; justify-content:space-between; align-items:baseline;">
+          <h4 id="levelName" style="font-size:15px;">Novice</h4>
+          <span id="levelPoints" style="font-size:11.5px; color:var(--text-muted);">0 pts</span>
+        </div>
+        <div style="background:var(--bg); border-radius:999px; height:10px; margin-top:10px; overflow:hidden;">
+          <div id="levelBar" style="height:100%; width:0%; background:linear-gradient(90deg, var(--tomato), var(--or)); transition:width .4s ease;"></div>
+        </div>
+        <p id="levelNext" style="font-size:11px; color:var(--text-muted); margin:8px 0 0;"></p>
+      </div>
       <div id="badgeRow" style="display:flex; gap:8px; flex-wrap:wrap; margin-top:14px;"></div>
       <div class="legend">
         <h4>Les niveaux Fetta</h4>
@@ -574,10 +584,14 @@ async function showRoute(p){
   setLoading(true, "Calcul de l'itinéraire…");
   try{
     const url = `https://router.project-osrm.org/route/v1/driving/${userLastKnownLoc.lng},${userLastKnownLoc.lat};${p.lng},${p.lat}?overview=full&geometries=geojson`;
-    const res = await fetch(url);
+    const controller = new AbortController();
+    const t = setTimeout(() => controller.abort(), 8000);
+    const res = await fetch(url, { signal: controller.signal });
+    clearTimeout(t);
+    if(!res.ok) throw new Error("HTTP "+res.status);
     const data = await res.json();
     setLoading(false);
-    if(!data.routes || !data.routes[0]){ setStatus("Itinéraire indisponible pour ce trajet.", true); return; }
+    if(!data.routes || !data.routes[0]) throw new Error("no route");
     const route = data.routes[0];
     const coords = route.geometry.coordinates.map(c => [c[1], c[0]]);
     if(routeLine) map.removeLayer(routeLine);
@@ -585,11 +599,13 @@ async function showRoute(p){
     map.fitBounds(routeLine.getBounds(), { padding: [40,40] });
     const mins = Math.round(route.duration/60);
     const km = (route.distance/1000).toFixed(1);
-    showRouteBanner(`${mins} min · ${km} km jusqu'à ${p.name}`);
+    showRouteBanner(`${mins} min · ${km} km jusqu'à ${p.name}`, p);
     startLiveGuidance(p);
   } catch(err){
     setLoading(false);
-    setStatus("Itinéraire indisponible pour le moment (service de routage gratuit surchargé). Réessaie dans un instant.", true);
+    // Le service gratuit d'itinéraire a échoué : on propose immédiatement le repli externe,
+    // plutôt que de laisser l'utilisateur bloqué sans solution.
+    showRouteBanner(`Itinéraire en direct indisponible pour l'instant.`, p, true);
   }
 }
 
@@ -620,16 +636,23 @@ function startLiveGuidance(destination){
 function stopLiveGuidance(){
   if(guidanceWatchId !== null && navigator.geolocation.clearWatch){ navigator.geolocation.clearWatch(guidanceWatchId); guidanceWatchId = null; }
 }
-function showRouteBanner(text){
+function showRouteBanner(text, place, failed){
   let el = document.getElementById("routeBanner");
   if(!el){
     el = document.createElement("div");
     el.id = "routeBanner";
-    el.style.cssText = "position:absolute; left:14px; right:14px; top:14px; z-index:6; background:var(--surface); border:1px solid var(--tomato); border-radius:14px; padding:10px 14px; display:flex; align-items:center; justify-content:space-between; font-size:13px; font-weight:600; color:var(--cream);";
+    el.style.cssText = "position:absolute; left:14px; right:14px; top:14px; z-index:6; background:var(--surface); border:1px solid var(--tomato); border-radius:14px; padding:10px 14px; font-size:13px; font-weight:600; color:var(--cream);";
     document.getElementById("screen-map").appendChild(el);
   }
-  el.innerHTML = `<span>🧭 ${text}</span><button id="clearRouteBtn" style="background:none; border:none; color:var(--text-muted); cursor:pointer; font-size:16px;">✕</button>`;
-  el.style.display = "flex";
+  const fallbackUrl = place ? `https://www.google.com/maps/dir/?api=1&destination=${place.lat},${place.lng}` : "#";
+  el.innerHTML = `
+    <div style="display:flex; align-items:center; justify-content:space-between;">
+      <span>🧭 ${text}</span>
+      <button id="clearRouteBtn" style="background:none; border:none; color:var(--text-muted); cursor:pointer; font-size:16px;">✕</button>
+    </div>
+    ${failed ? `<a href="${fallbackUrl}" target="_blank" rel="noopener" style="display:block; margin-top:8px; text-align:center; background:var(--tomato); color:var(--cream); border-radius:8px; padding:8px; text-decoration:none; font-size:12.5px;">Ouvrir l'itinéraire dans Google Maps →</a>` : ""}
+  `;
+  el.style.display = "block";
   document.getElementById("clearRouteBtn").addEventListener("click", () => {
     if(routeLine){ map.removeLayer(routeLine); routeLine = null; }
     stopLiveGuidance();
@@ -699,11 +722,16 @@ async function fetchOverpass(query){
 }
 
 async function searchNearby(loc, radius){
+  const previousResults = lastResults;
+  const previousRadius = currentRadius;
   lastCenter = loc;
-  currentRadius = radius || 3000;
-  setLoading(true, "Recherche des pizzerias…"); setStatus("");
+  const targetRadius = radius || 3000;
+  const isExpansion = previousResults.length > 0 && targetRadius > previousRadius;
+  currentRadius = targetRadius;
+  if(!isExpansion) setLoading(true, "Recherche des pizzerias…");
+  setStatus("");
   const r = currentRadius;
-  const query = `[out:json][timeout:20];(node["amenity"="restaurant"]["cuisine"~"pizza",i](around:${r},${loc.lat},${loc.lng});way["amenity"="restaurant"]["cuisine"~"pizza",i](around:${r},${loc.lat},${loc.lng});node["shop"="pizza"](around:${r},${loc.lat},${loc.lng});node["amenity"="fast_food"]["cuisine"~"pizza",i](around:${r},${loc.lat},${loc.lng}););out center tags;`;
+  const query = `[out:json][timeout:25];(node["amenity"="restaurant"]["cuisine"~"pizza",i](around:${r},${loc.lat},${loc.lng});way["amenity"="restaurant"]["cuisine"~"pizza",i](around:${r},${loc.lat},${loc.lng});node["shop"="pizza"](around:${r},${loc.lat},${loc.lng});node["amenity"="fast_food"]["cuisine"~"pizza",i](around:${r},${loc.lat},${loc.lng}););out center tags;`;
   try{
     const data = await fetchOverpass(query);
     setLoading(false);
@@ -726,14 +754,21 @@ async function searchNearby(loc, radius){
     lastResults = places;
     renderMarkers(places);
     renderExploreList();
-    if(!places.length) setStatus("Aucune pizzeria référencée sur OpenStreetMap dans ce secteur.");
+    if(!places.length && !isExpansion) setStatus("Aucune pizzeria référencée sur OpenStreetMap dans ce secteur.");
+    if(isExpansion && places.length <= previousResults.length) setStatus("Aucune pizzeria supplémentaire trouvée en élargissant — essayez encore, ou ajoutez le lieu manquant sur OpenStreetMap.");
   } catch(err){
     setLoading(false);
-    lastResults = [];
-    const el = document.getElementById("exploreList");
-    el.innerHTML = `<p class="empty">Recherche indisponible (serveur surchargé, ou requêtes bloquées en local).</p><button class="retry-btn" id="retryBtn">Réessayer</button>`;
-    document.getElementById("retryBtn").addEventListener("click", ()=>searchNearby(loc));
-    setStatus("Échec de la recherche.", true);
+    if(isExpansion){
+      // On garde les résultats déjà affichés, on ne casse rien : juste un message discret.
+      currentRadius = previousRadius;
+      setStatus("Zone plus lointaine indisponible pour le moment — vos résultats actuels restent affichés. Réessayez en faisant défiler à nouveau.", true);
+    } else {
+      lastResults = [];
+      const el = document.getElementById("exploreList");
+      el.innerHTML = `<p class="empty">Recherche indisponible (serveur surchargé, ou requêtes bloquées en local).</p><button class="retry-btn" id="retryBtn">Réessayer</button>`;
+      document.getElementById("retryBtn").addEventListener("click", ()=>searchNearby(loc, targetRadius));
+      setStatus("Échec de la recherche.", true);
+    }
   }
 }
 
@@ -794,6 +829,18 @@ function distKm(c,p){
   return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
 }
 
+function googleFallbackHTML(){
+  return `<div style="text-align:center; padding:14px 10px 4px; border-top:1px solid var(--line); margin-top:8px;">
+    <p style="font-size:11.5px; color:var(--text-muted); margin:0 0 8px;">Une pizzeria que vous connaissez n'apparaît pas ici ?</p>
+    <a id="googleFallbackLink" href="#" target="_blank" rel="noopener" style="display:inline-block; font-size:12px; color:var(--tomato); text-decoration:none; font-weight:600; border:1px solid var(--tomato); border-radius:999px; padding:7px 14px;">Chercher sur Google Maps →</a>
+    <p style="font-size:10.5px; color:var(--text-muted); margin:8px 0 0;">Astuce : ajoutez-la sur OpenStreetMap et elle apparaîtra ici pour tout le monde.</p>
+  </div>`;
+}
+function bindGoogleFallback(container){
+  const link = container.querySelector("#googleFallbackLink");
+  if(!link || !lastCenter) return;
+  link.href = `https://www.google.com/maps/search/pizza/@${lastCenter.lat},${lastCenter.lng},14z`;
+}
 function cardHTML(p){
   const photos = placePhotos[p.id]||[];
   const isFav = !!favoritesData[p.id];
@@ -820,6 +867,8 @@ function renderExploreList(){
   if(!list.length){ el.innerHTML = `<p class="empty">Aucun résultat. Cherchez une ville ou changez de filtres.</p>`; return; }
   el.innerHTML = list.map((p) => cardHTML(p)).join("");
   el.insertAdjacentHTML("beforeend", `<div id="infiniteLoader" style="text-align:center; padding:16px 0; font-size:12px; color:var(--text-muted);">Faites défiler pour chercher plus loin…</div>`);
+  el.insertAdjacentHTML("beforeend", googleFallbackHTML());
+  bindGoogleFallback(el);
   list.forEach(p=>{ const {avg}=communityStats(p.id); renderStars(document.getElementById(`stars-${cssId(p.id)}`), avg); });
   bindCardEvents(el, list);
 }
@@ -980,7 +1029,14 @@ document.getElementById("d-back").addEventListener("click", ()=>document.getElem
 function renderCommunityReviews(id){
   const list = communityReviews[id]||[];
   const el = document.getElementById("d-community-reviews");
-  if(!list.length){ el.innerHTML=`<p class="empty">Aucun avis pour le moment — soyez le premier.</p>`; return; }
+  if(!list.length){
+    el.innerHTML = `<div style="text-align:center; background:var(--surface); border:1px dashed var(--tomato); border-radius:14px; padding:18px;">
+      <p style="font-size:22px; margin:0 0 6px;">✨</p>
+      <p style="font-size:13px; color:var(--cream); font-weight:600; margin:0 0 4px;">Personne n'a encore noté cette pizzeria !</p>
+      <p style="font-size:12px; color:var(--text-muted); margin:0;">Soyez le·la premier·ère et gagnez un bonus de <strong style="color:var(--or);">+15 points</strong> au lieu de 10.</p>
+    </div>`;
+    return;
+  }
   el.innerHTML = list.map(r=>`<div class="review"><div class="toprow"><span>${r.user}</span><div class="stars" id="cr-${r.id}"></div></div><p>${r.text}</p>${r.photo?`<img src="${r.photo}">`:""}</div>`).join("");
   list.forEach(r=>renderStars(document.getElementById(`cr-${r.id}`), r.rating));
 }
@@ -1008,10 +1064,12 @@ document.getElementById("publishReviewBtn").addEventListener("click", ()=>{
   if(draftRating === 0){ setStatus("Sélectionnez une note (touchez une étoile) avant de publier.", true); return; }
   if(!text){ setStatus("Ajoutez un petit commentaire avant de publier.", true); return; }
   const name=document.getElementById("draftName").value.trim() || loadProfile().name || "Vous";
+  const isFirstReview = !(communityReviews[currentId] || []).length;
   const review={ id:"r"+Date.now(), user:name, rating:draftRating, text, photo:draftPhotoData };
   communityReviews[currentId]=[review, ...(communityReviews[currentId]||[])];
   saveReviews(); markReviewed(currentId);
-  addPoints(10);
+  const earned = isFirstReview ? 15 : 10;
+  addPoints(earned);
   document.getElementById("draftText").value=""; document.getElementById("draftName").value="";
   draftPhotoData=null; draftRating=0; document.getElementById("draftPhotoLabel").textContent="Ajouter une photo";
   bindDraftStars(); document.getElementById("reviewform").style.display="none";
@@ -1022,16 +1080,42 @@ document.getElementById("publishReviewBtn").addEventListener("click", ()=>{
   document.getElementById("d-medal").innerHTML=medalHTML(currentId);
   updateReviewButton(currentId);
   renderMarkers(lastResults); renderExploreList(); renderProfil();
-  showRewardToast("Merci pour votre avis !", 10);
+  showRewardToast(isFirstReview ? "Bravo, premier avis sur ce lieu !" : "Merci pour votre avis !", earned);
   setStatus("");
 });
 
 /* ---------- PROFIL ---------- */
+const LEVELS = [
+  { name:"Novice", min:0 },
+  { name:"Gourmet", min:50 },
+  { name:"Connaisseur", min:150 },
+  { name:"Expert Pizza", min:400 },
+  { name:"Maître Pizzaiolo", min:800 },
+];
+function currentLevel(points){
+  let lvl = LEVELS[0], next = LEVELS[1];
+  for(let i=0; i<LEVELS.length; i++){
+    if(points >= LEVELS[i].min){ lvl = LEVELS[i]; next = LEVELS[i+1] || null; }
+  }
+  return { lvl, next };
+}
 function renderProfil(){
   document.getElementById("statAvis").textContent = myReviewedIds().length;
   document.getElementById("statFav").textContent = Object.keys(favoritesData).length;
   document.getElementById("statPhotos").textContent = Object.values(placePhotos).reduce((n,arr)=>n+arr.length,0);
-  document.getElementById("statPoints").textContent = getPoints();
+  const points = getPoints();
+  document.getElementById("statPoints").textContent = points;
+  const { lvl, next } = currentLevel(points);
+  document.getElementById("levelName").textContent = lvl.name;
+  document.getElementById("levelPoints").textContent = `${points} pts`;
+  if(next){
+    const progress = Math.min(100, Math.round(((points - lvl.min) / (next.min - lvl.min)) * 100));
+    document.getElementById("levelBar").style.width = progress + "%";
+    document.getElementById("levelNext").textContent = `${next.min - points} points avant le niveau « ${next.name} »`;
+  } else {
+    document.getElementById("levelBar").style.width = "100%";
+    document.getElementById("levelNext").textContent = "Niveau maximum atteint — vous êtes une légende Fetta 🏆";
+  }
   const badges = userBadges();
   const row = document.getElementById("badgeRow");
   row.innerHTML = badges.length ? badges.map(b => `
