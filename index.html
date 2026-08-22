@@ -150,6 +150,12 @@
   .antifraud svg{stroke:var(--basil); flex-shrink:0; margin-top:2px;}
   .antifraud p{font-size:12px; color:var(--text-muted); line-height:1.5; margin:0;}
   .antifraud strong{color:var(--basil);}
+  .switch{position:relative; display:inline-block; width:40px; height:22px; flex-shrink:0;}
+  .switch input{opacity:0; width:0; height:0;}
+  .slider{position:absolute; cursor:pointer; inset:0; background:var(--line); border-radius:999px; transition:.2s;}
+  .slider::before{position:absolute; content:""; height:16px; width:16px; left:3px; bottom:3px; background:var(--cream); border-radius:50%; transition:.2s;}
+  .switch input:checked + .slider{background:var(--basil);}
+  .switch input:checked + .slider::before{transform:translateX(18px);}
 
   /* detail */
   #detail{position:absolute; inset:0; background:var(--bg); z-index:20; overflow-y:auto; display:none;}
@@ -297,9 +303,21 @@
         <div class="legend-row"><div class="legend-dot" style="background:var(--or);"><svg viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 17a2.5 2.5 0 0 0 2.5-2.5c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7.5 7.5 0 1 1-15 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5"/></svg></div><div class="legend-txt"><strong>Incontournable</strong><span>4.8+ avec au moins 20 avis.</span></div></div>
         <div class="legend-row"><div class="legend-dot" style="background:var(--vip);"><svg viewBox="0 0 24 24"><path d="M12 2 15 8 22 9 17 14 18 21 12 18 6 21 7 14 2 9 9 8 Z"/></svg></div><div class="legend-txt"><strong>Passe VIP</strong><span>Le sommet absolu : 4.9+ avec au moins 40 avis. Très rare, attribué automatiquement, jamais à la main.</span></div></div>
       </div>
+      <div class="antifraud" style="background:rgba(232,184,74,0.1); border-color:var(--or);">
+        <svg viewBox="0 0 24 24" width="18" height="18" stroke="var(--or)"><path d="M12 2 15 8 22 9 17 14 18 21 12 18 6 21 7 14 2 9 9 8 Z"/></svg>
+        <p><strong style="color:var(--or);">À quoi servent les points :</strong> gagnez-les en laissant des avis (+10) ou des photos (+5). Dépensez-en 30 pour distinguer une pizzeria comme <strong style="color:var(--or);">Coup de cœur</strong> — utile quand une pépite mérite l'attention même si sa moyenne chiffrée n'est pas (encore) au niveau des grands badges. Une seule nomination par personne et par lieu, pour que ça reste sincère.</p>
+      </div>
       <div class="antifraud">
         <svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg>
-        <p><strong>Anti-triche :</strong> un seul avis par pizzeria et par appareil. Les badges ne se débloquent qu'à partir d'un nombre minimum d'avis, pour qu'une poignée de notes ne puisse pas fausser le classement.</p>
+        <p><strong>Anti-triche :</strong> un seul avis par pizzeria et par appareil. Les badges automatiques ne se débloquent qu'à partir d'un nombre minimum d'avis.</p>
+      </div>
+      <div class="legend" style="margin-top:16px;">
+        <h4>Paramètres</h4>
+        <div style="display:flex; align-items:center; justify-content:space-between; padding:10px 0; border-bottom:1px solid var(--line);">
+          <div><strong style="font-size:13px; color:var(--cream); display:block;">Notifications de proximité</strong><span style="font-size:11.5px; color:var(--text-muted);">Prévenir quand une pizzeria incontournable est proche</span></div>
+          <label class="switch"><input type="checkbox" id="notifToggle" checked><span class="slider"></span></label>
+        </div>
+        <button id="resetDataBtn" style="width:100%; margin-top:14px; background:transparent; border:1px solid var(--tomato); color:var(--tomato); border-radius:10px; padding:10px; font-size:12.5px; font-weight:600; cursor:pointer;">Effacer mes données locales (favoris, avis, points, photos)</button>
       </div>
     </div>
 
@@ -320,9 +338,10 @@
         <div class="info-item"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span id="d-hours"></span></div>
         <div class="info-item"><svg viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3.1-8.7A2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.3 1.8.6 2.7a2 2 0 0 1-.4 2.1L8.1 9.7a16 16 0 0 0 6.2 6.2l1.2-1.2a2 2 0 0 1 2.1-.4c.9.3 1.8.5 2.7.6a2 2 0 0 1 1.7 2Z"/></svg><span id="d-phone"></span></div>
         <div class="actions-row">
-          <a href="#" id="d-directions" target="_blank" rel="noopener" class="btn-primary"><svg viewBox="0 0 24 24"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg> Itinéraire</a>
+          <a href="#" id="d-directions" class="btn-primary"><svg viewBox="0 0 24 24"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg> Itinéraire</a>
           <a href="#" id="d-website" target="_blank" rel="noopener" class="btn-secondary" style="display:none;"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15 15 0 0 1 0 20 15 15 0 0 1 0-20Z"/></svg> Site</a>
         </div>
+        <button class="addreview-btn" id="nominateBtn" style="border-color:var(--or); color:var(--or);">💛 Distinguer comme Coup de cœur (30 pts)</button>
         <div class="subhead">Photos principales</div>
         <div class="grid2" id="d-photos"></div>
         <input type="file" id="mainPhotoInput" accept="image/*" capture="environment" hidden>
@@ -385,7 +404,7 @@ let lastResults = [], lastCenter = null, selectedMapId = null;
 let sortMode = "distance";
 let layoutMode = "list";
 let currentRadius = 3000;
-const MAX_RADIUS = 15000;
+const MAX_RADIUS = 40000;
 
 function loadJSON(key, fallback){ try{ const r = localStorage.getItem(key); return r ? JSON.parse(r) : fallback; }catch(e){ return fallback; } }
 function saveFavorites(){ try{ localStorage.setItem("fetta_favorites_v2", JSON.stringify(favoritesData)); }catch(e){} }
@@ -446,6 +465,27 @@ function showRewardToast(msg, points){
   el._t = setTimeout(() => { el.style.top = "-80px"; }, 3200);
 }
 
+/* ---------- Coup de cœur : distinction manuelle indépendante de la note,
+   pour les pizzerias exceptionnelles que la moyenne chiffrée ne reflète pas encore.
+   Coûte des points pour éviter les abus, et une seule nomination par appareil et par lieu. */
+const NOMINATION_COST = 30;
+function nominations(){ return loadJSON("fetta_nominations", {}); }
+function isNominated(id){ return !!nominations()[id]; }
+function nominatedCount(id){ return nominations()[id] || 0; }
+function nominateCoupDeCoeur(id){
+  const pts = getPoints();
+  if(pts < NOMINATION_COST) return { ok:false, reason:"points" };
+  if(myNominatedIds().includes(id)) return { ok:false, reason:"already" };
+  addPoints(-NOMINATION_COST);
+  const noms = nominations();
+  noms[id] = (noms[id] || 0) + 1;
+  try{ localStorage.setItem("fetta_nominations", JSON.stringify(noms)); }catch(e){}
+  const mine = myNominatedIds(); mine.push(id);
+  try{ localStorage.setItem("fetta_my_nominations", JSON.stringify(mine)); }catch(e){}
+  return { ok:true };
+}
+function myNominatedIds(){ return loadJSON("fetta_my_nominations", []); }
+
 function starSVG(f){ return `<svg viewBox="0 0 24 24" ${f?'fill="#E2461E" stroke="#E2461E"':'fill="none" stroke="#B8A791"'}><polygon points="12 2 15 9 22 9 16.5 14 18.5 21 12 17 5.5 21 7.5 14 2 9 9 9 12 2"/></svg>`; }
 function renderStars(el, value, onSelect){
   if(!el) return; el.innerHTML = "";
@@ -475,9 +515,20 @@ function medalHTML(id){ const {avg,count}=communityStats(id); const t=tierInfo(a
 function tierColor(id){ const {avg,count}=communityStats(id); const t=tierInfo(avg,count);
   return t.key==="vip"?"#D9A6F0":t.key==="or"?"#E8B84B":t.key==="argent"?"#C7CDD6":t.key==="bronze"?"#C08552":"#E2461E"; }
 function markerIcon(id){
-  const {avg}=communityStats(id); const color=tierColor(id); const label=avg?avg.toFixed(1):"P";
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 40 40"><path d="M20 2 L36 34 L4 34 Z" fill="${color}" stroke="#17110D" stroke-width="1.5"/><text x="20" y="28" font-family="Work Sans, sans-serif" font-size="10" font-weight="700" fill="#17110D" text-anchor="middle">${label}</text></svg>`;
-  return L.icon({ iconUrl:"data:image/svg+xml;charset=UTF-8,"+encodeURIComponent(svg), iconSize:[36,36], iconAnchor:[18,36] });
+  const {avg}=communityStats(id); const color=tierColor(id);
+  const svg = `
+    <svg xmlns="http://www.w3.org/2000/svg" width="34" height="44" viewBox="0 0 34 44">
+      <defs>
+        <filter id="sh" x="-50%" y="-50%" width="200%" height="200%">
+          <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#000" flood-opacity="0.35"/>
+        </filter>
+      </defs>
+      <path filter="url(#sh)" d="M17 0C7.6 0 0 7.6 0 17c0 12.7 17 27 17 27s17-14.3 17-27C34 7.6 26.4 0 17 0Z" fill="${color}"/>
+      <circle cx="17" cy="17" r="10.5" fill="#17110D"/>
+      <circle cx="17" cy="17" r="8.5" fill="${color}" opacity="0.15"/>
+      <text x="17" y="21" font-family="Work Sans, sans-serif" font-size="9.5" font-weight="700" fill="#F3E6C9" text-anchor="middle">${avg ? avg.toFixed(1) : "🍕"}</text>
+    </svg>`;
+  return L.icon({ iconUrl:"data:image/svg+xml;charset=UTF-8,"+encodeURIComponent(svg), iconSize:[34,44], iconAnchor:[17,44], popupAnchor:[0,-40] });
 }
 
 function setStatus(msg, err){ const el=document.getElementById("status"); el.textContent=msg||""; el.classList.toggle("error", !!err); }
@@ -508,8 +559,53 @@ function initMap(){
   return true;
 }
 
+let routeLine = null;
+let userLastKnownLoc = null;
+async function showRoute(p){
+  switchScreen("map");
+  if(!userLastKnownLoc){
+    setStatus("Active ta position pour calculer l'itinéraire (bouton « Autour de moi »).", true);
+    return;
+  }
+  setLoading(true, "Calcul de l'itinéraire…");
+  try{
+    const url = `https://router.project-osrm.org/route/v1/driving/${userLastKnownLoc.lng},${userLastKnownLoc.lat};${p.lng},${p.lat}?overview=full&geometries=geojson`;
+    const res = await fetch(url);
+    const data = await res.json();
+    setLoading(false);
+    if(!data.routes || !data.routes[0]){ setStatus("Itinéraire indisponible pour ce trajet.", true); return; }
+    const route = data.routes[0];
+    const coords = route.geometry.coordinates.map(c => [c[1], c[0]]);
+    if(routeLine) map.removeLayer(routeLine);
+    routeLine = L.polyline(coords, { color: "#E2461E", weight: 5, opacity: 0.85 }).addTo(map);
+    map.fitBounds(routeLine.getBounds(), { padding: [40,40] });
+    const mins = Math.round(route.duration/60);
+    const km = (route.distance/1000).toFixed(1);
+    showRouteBanner(`${mins} min · ${km} km jusqu'à ${p.name}`);
+  } catch(err){
+    setLoading(false);
+    setStatus("Itinéraire indisponible pour le moment (service de routage gratuit surchargé). Réessaie dans un instant.", true);
+  }
+}
+function showRouteBanner(text){
+  let el = document.getElementById("routeBanner");
+  if(!el){
+    el = document.createElement("div");
+    el.id = "routeBanner";
+    el.style.cssText = "position:absolute; left:14px; right:14px; top:14px; z-index:6; background:var(--surface); border:1px solid var(--tomato); border-radius:14px; padding:10px 14px; display:flex; align-items:center; justify-content:space-between; font-size:13px; font-weight:600; color:var(--cream);";
+    document.getElementById("screen-map").appendChild(el);
+  }
+  el.innerHTML = `<span>🧭 ${text}</span><button id="clearRouteBtn" style="background:none; border:none; color:var(--text-muted); cursor:pointer; font-size:16px;">✕</button>`;
+  el.style.display = "flex";
+  document.getElementById("clearRouteBtn").addEventListener("click", () => {
+    if(routeLine){ map.removeLayer(routeLine); routeLine = null; }
+    el.style.display = "none";
+  });
+}
+
 let userPosMarker = null;
 function setUserPosition(loc){
+  userLastKnownLoc = loc;
   if(!map) return;
   if(userPosMarker){ userPosMarker.setLatLng([loc.lat, loc.lng]); return; }
   userPosMarker = L.circleMarker([loc.lat, loc.lng], {
@@ -664,15 +760,16 @@ function distKm(c,p){
   return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
 }
 
-function cardHTML(p, rank){
+function cardHTML(p){
   const photos = placePhotos[p.id]||[];
   const isFav = !!favoritesData[p.id];
   const distTxt = (p._distKm!==undefined) ? `${p._distKm < 1 ? Math.round(p._distKm*1000)+" m" : p._distKm.toFixed(1)+" km"}` : "";
+  const nominated = isNominated(p.id);
   return `
   <div class="rcard" data-id="${p.id}">
     ${photos[0]?`<img src="${photos[0]}" alt="${p.name}">`:`<div class="rc-fallback">🍕</div>`}
     <div class="rc-info">
-      <h4>${rank?`<span class="rank-badge">${rank}</span>`:""}${p.name}</h4>
+      <h4>${p.name}${nominated?' <span title="Coup de cœur de la communauté">💛</span>':''}</h4>
       <p>${distTxt ? `<span class="rc-distance">${distTxt}</span> · ` : ""}${p.address}</p>
       <div class="stars" id="stars-${cssId(p.id)}"></div>
       ${medalHTML(p.id)}
@@ -687,10 +784,8 @@ function renderExploreList(){
   const el = document.getElementById("exploreList");
   el.className = "card-list" + (layoutMode==="grid" ? " grid" : "");
   if(!list.length){ el.innerHTML = `<p class="empty">Aucun résultat. Cherchez une ville ou changez de filtres.</p>`; return; }
-  el.innerHTML = list.map((p,i) => cardHTML(p, i+1)).join("");
-  if(currentRadius >= MAX_RADIUS){
-    el.insertAdjacentHTML("beforeend", `<p class="empty">Zone de recherche maximale atteinte (${MAX_RADIUS/1000} km).</p>`);
-  } else {
+  el.innerHTML = list.map((p) => cardHTML(p)).join("");
+  if(currentRadius < MAX_RADIUS){
     el.insertAdjacentHTML("beforeend", `<div id="infiniteLoader" style="text-align:center; padding:16px 0; font-size:12px; color:var(--text-muted);">Faites défiler pour chercher plus loin…</div>`);
   }
   list.forEach(p=>{ const {avg}=communityStats(p.id); renderStars(document.getElementById(`stars-${cssId(p.id)}`), avg); });
@@ -767,7 +862,7 @@ async function openDetail(id){
   const photos = placePhotos[id]||[];
   document.getElementById("d-img").src = photos[0]||"";
   document.getElementById("d-img").style.background = photos[0]?"":"var(--surface)";
-  document.getElementById("d-medal").innerHTML = medalHTML(id);
+  document.getElementById("d-medal").innerHTML = medalHTML(id) + (isNominated(id) ? `<div class="medal" style="background:rgba(232,184,74,.2); margin-left:6px;"><div class="dot" style="background:var(--or);">💛</div><span style="color:var(--or);">Coup de cœur (${nominatedCount(id)})</span></div>` : "");
   document.getElementById("d-name").textContent = p.name;
   const {avg,count} = communityStats(id);
   renderStars(document.getElementById("d-stars"), avg);
@@ -776,7 +871,8 @@ async function openDetail(id){
   const osmEditUrl = `https://www.openstreetmap.org/edit?${p.osmType}=${p.osmId}`;
   document.getElementById("d-hours").innerHTML = p.opening_hours || `Non renseigné <a href="${osmEditUrl}" target="_blank" rel="noopener" style="color:var(--tomato);">— compléter sur OSM</a>`;
   document.getElementById("d-phone").innerHTML = p.phone || `Non renseigné <a href="${osmEditUrl}" target="_blank" rel="noopener" style="color:var(--tomato);">— compléter sur OSM</a>`;
-  document.getElementById("d-directions").href = `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}`;
+  document.getElementById("d-directions").href = "#";
+  document.getElementById("d-directions").onclick = (e) => { e.preventDefault(); showRoute(p); };
   const webEl = document.getElementById("d-website");
   if(p.website){ webEl.style.display="flex"; webEl.href = p.website.startsWith("http")?p.website:"https://"+p.website; } else webEl.style.display="none";
 
@@ -784,6 +880,7 @@ async function openDetail(id){
   renderCommunityReviews(id);
   updateDetailFavBtn();
   updateReviewButton(id);
+  updateNominateBtn(id);
   document.getElementById("reviewform").style.display="none";
   document.getElementById("detail").classList.add("active");
 
@@ -797,6 +894,30 @@ function updateReviewButton(id){
   if(hasReviewed(id)){ btn.textContent = "✓ Avis déjà envoyé sur cet appareil"; btn.disabled = true; }
   else { btn.textContent = "+ Laisser un avis"; btn.disabled = false; }
 }
+function updateNominateBtn(id){
+  const btn = document.getElementById("nominateBtn");
+  const already = myNominatedIds().includes(id);
+  const pts = getPoints();
+  if(already){
+    btn.textContent = "💛 Déjà distinguée par vous — merci !";
+    btn.disabled = true;
+  } else if(pts < NOMINATION_COST){
+    btn.textContent = `💛 Distinguer comme Coup de cœur (${NOMINATION_COST} pts — il vous en manque ${NOMINATION_COST-pts})`;
+    btn.disabled = true;
+  } else {
+    btn.textContent = `💛 Distinguer comme Coup de cœur (${NOMINATION_COST} pts)`;
+    btn.disabled = false;
+  }
+}
+document.getElementById("nominateBtn").addEventListener("click", () => {
+  const res = nominateCoupDeCoeur(currentId);
+  if(res.ok){
+    showRewardToast("Coup de cœur attribué, bravo pour votre découverte !");
+    updateNominateBtn(currentId);
+    renderProfil();
+    renderExploreList();
+  }
+});
 function renderPhotosGrid(id, autoUrl){
   const photos = placePhotos[id]||[];
   const grid = document.getElementById("d-photos");
@@ -877,7 +998,34 @@ function renderProfil(){
     </div>`).join("") : `<p class="empty" style="padding:0;">Laissez un avis ou ajoutez une photo pour débloquer votre premier badge.</p>`;
 }
 
-/* ---------- RECHERCHE VILLE / GÉOLOCALISATION ---------- */
+/* ---------- Paramètres ---------- */
+function notifEnabled(){ return loadJSON("fetta_notif_enabled", true); }
+document.getElementById("notifToggle").checked = notifEnabled();
+document.getElementById("notifToggle").addEventListener("change", (e) => {
+  try{ localStorage.setItem("fetta_notif_enabled", JSON.stringify(e.target.checked)); }catch(err){}
+});
+document.getElementById("resetDataBtn").addEventListener("click", () => {
+  if(!confirm("Effacer toutes vos données locales (favoris, avis, points, photos, profil) ? Cette action est définitive.")) return;
+  ["fetta_favorites_v2","fetta_reviews","fetta_photos","fetta_autophotos","fetta_my_reviews","fetta_points","fetta_nominations","fetta_my_nominations","fetta_profile","fetta_notif_enabled"].forEach(k => localStorage.removeItem(k));
+  location.reload();
+});
+
+/* Notification de proximité : vérifie si une pizzeria "Incontournable" / "Passe VIP"
+   se trouve à moins de 400 m de la position réelle de l'utilisateur. */
+let notifiedThisSession = new Set();
+function checkProximity(loc){
+  if(!notifEnabled()) return;
+  const nearVip = lastResults.find(p => {
+    if(notifiedThisSession.has(p.id)) return false;
+    const t = tierInfo(communityStats(p.id).avg, communityStats(p.id).count);
+    if(t.key !== "or" && t.key !== "vip") return false;
+    return distKm(loc, p) * 1000 < 400;
+  });
+  if(nearVip){
+    notifiedThisSession.add(nearVip.id);
+    showRewardToast(`🍕 ${nearVip.name} est tout près — à ne pas manquer !`);
+  }
+}
 async function doCitySearch(){
   const q=document.getElementById("citySearch").value.trim(); if(!q) return;
   setLoading(true,"Localisation…"); setStatus("");
@@ -898,7 +1046,7 @@ document.getElementById("locateBtn").addEventListener("click", ()=>{
   if(!navigator.geolocation){ setStatus("Géolocalisation non disponible.", true); return; }
   setStatus("Localisation en cours…");
   navigator.geolocation.getCurrentPosition(
-    (pos)=>{ const loc={lat:pos.coords.latitude, lng:pos.coords.longitude}; map.setView([loc.lat,loc.lng],14); setUserPosition(loc); searchNearby(loc, 3000); setStatus(""); },
+    (pos)=>{ const loc={lat:pos.coords.latitude, lng:pos.coords.longitude}; map.setView([loc.lat,loc.lng],14); setUserPosition(loc); searchNearby(loc, 3000).then(()=>checkProximity(loc)); setStatus(""); },
     ()=>setStatus("Impossible d'obtenir votre position — autorisez la géolocalisation.", true)
   );
 });
@@ -911,7 +1059,7 @@ applyProfileToUI();
 if(initMap()){
   if(navigator.geolocation){
     navigator.geolocation.getCurrentPosition(
-      (pos)=>{ const loc={lat:pos.coords.latitude, lng:pos.coords.longitude}; map.setView([loc.lat,loc.lng],14); setUserPosition(loc); searchNearby(loc, 3000); },
+      (pos)=>{ const loc={lat:pos.coords.latitude, lng:pos.coords.longitude}; map.setView([loc.lat,loc.lng],14); setUserPosition(loc); searchNearby(loc, 3000).then(()=>checkProximity(loc)); },
       ()=>searchNearby({lat:48.8566, lng:2.3522}, 3000),
       { timeout:5000 }
     );
