@@ -348,7 +348,10 @@
         <button class="addreview-btn" id="toggleReviewForm">+ Laisser un avis</button>
         <div id="reviewform">
           <input id="draftName" placeholder="Votre prénom" />
-          <div class="stars lg" id="draftStars" style="margin-top:10px;"></div>
+          <div style="display:flex; align-items:center; gap:10px; margin-top:10px;">
+            <div class="stars lg" id="draftStars"></div>
+            <span id="draftRatingLabel" style="font-family:'Fraunces'; font-weight:700; font-size:15px; color:var(--tomato);">Touchez une étoile</span>
+          </div>
           <textarea id="draftText" placeholder="Votre avis sur la pâte, la garniture, l'accueil…"></textarea>
           <div class="form-actions">
             <button class="addphoto-btn" id="draftPhotoBtn"><svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2Z"/><circle cx="12" cy="13" r="4"/></svg><span id="draftPhotoLabel">Ajouter une photo</span></button>
@@ -399,12 +402,12 @@ let favoritesData = loadJSON("fetta_favorites_v2", {});   // id -> place object
 let communityReviews = loadJSON("fetta_reviews", {});
 let placePhotos = loadJSON("fetta_photos", {});
 let autoPhotoCache = loadJSON("fetta_autophotos", {});
-let draftRating = 5, draftPhotoData = null;
+let draftRating = 0, draftPhotoData = null;
 let lastResults = [], lastCenter = null, selectedMapId = null;
 let sortMode = "distance";
 let layoutMode = "list";
 let currentRadius = 3000;
-const MAX_RADIUS = 40000;
+// Pas de limite dure : la zone peut s'agrandir indéfiniment tant que des résultats reviennent.
 
 function loadJSON(key, fallback){ try{ const r = localStorage.getItem(key); return r ? JSON.parse(r) : fallback; }catch(e){ return fallback; } }
 function saveFavorites(){ try{ localStorage.setItem("fetta_favorites_v2", JSON.stringify(favoritesData)); }catch(e){} }
@@ -561,6 +564,7 @@ function initMap(){
 
 let routeLine = null;
 let userLastKnownLoc = null;
+let guidanceWatchId = null;
 async function showRoute(p){
   switchScreen("map");
   if(!userLastKnownLoc){
@@ -582,10 +586,39 @@ async function showRoute(p){
     const mins = Math.round(route.duration/60);
     const km = (route.distance/1000).toFixed(1);
     showRouteBanner(`${mins} min · ${km} km jusqu'à ${p.name}`);
+    startLiveGuidance(p);
   } catch(err){
     setLoading(false);
     setStatus("Itinéraire indisponible pour le moment (service de routage gratuit surchargé). Réessaie dans un instant.", true);
   }
+}
+
+/* Suit ta position en direct (comme un GPS) tant que l'itinéraire est ouvert :
+   le point bleu bouge sur la carte au fur et à mesure que tu te déplaces. */
+function startLiveGuidance(destination){
+  stopLiveGuidance();
+  if(!navigator.geolocation || !navigator.geolocation.watchPosition) return;
+  guidanceWatchId = navigator.geolocation.watchPosition(
+    (pos) => {
+      const loc = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+      setUserPosition(loc);
+      const remainingKm = distKm(loc, destination);
+      const banner = document.getElementById("routeBanner");
+      if(banner && banner.style.display !== "none"){
+        const span = banner.querySelector("span");
+        if(span) span.textContent = `🧭 ${remainingKm < 1 ? Math.round(remainingKm*1000)+" m" : remainingKm.toFixed(1)+" km"} restants jusqu'à ${destination.name}`;
+      }
+      if(remainingKm * 1000 < 40){
+        showRewardToast(`Vous êtes arrivé chez ${destination.name} ! Pensez à laisser un avis.`);
+        stopLiveGuidance();
+      }
+    },
+    () => {},
+    { enableHighAccuracy: true, maximumAge: 5000 }
+  );
+}
+function stopLiveGuidance(){
+  if(guidanceWatchId !== null && navigator.geolocation.clearWatch){ navigator.geolocation.clearWatch(guidanceWatchId); guidanceWatchId = null; }
 }
 function showRouteBanner(text){
   let el = document.getElementById("routeBanner");
@@ -599,6 +632,7 @@ function showRouteBanner(text){
   el.style.display = "flex";
   document.getElementById("clearRouteBtn").addEventListener("click", () => {
     if(routeLine){ map.removeLayer(routeLine); routeLine = null; }
+    stopLiveGuidance();
     el.style.display = "none";
   });
 }
@@ -785,9 +819,7 @@ function renderExploreList(){
   el.className = "card-list" + (layoutMode==="grid" ? " grid" : "");
   if(!list.length){ el.innerHTML = `<p class="empty">Aucun résultat. Cherchez une ville ou changez de filtres.</p>`; return; }
   el.innerHTML = list.map((p) => cardHTML(p)).join("");
-  if(currentRadius < MAX_RADIUS){
-    el.insertAdjacentHTML("beforeend", `<div id="infiniteLoader" style="text-align:center; padding:16px 0; font-size:12px; color:var(--text-muted);">Faites défiler pour chercher plus loin…</div>`);
-  }
+  el.insertAdjacentHTML("beforeend", `<div id="infiniteLoader" style="text-align:center; padding:16px 0; font-size:12px; color:var(--text-muted);">Faites défiler pour chercher plus loin…</div>`);
   list.forEach(p=>{ const {avg}=communityStats(p.id); renderStars(document.getElementById(`stars-${cssId(p.id)}`), avg); });
   bindCardEvents(el, list);
 }
@@ -796,11 +828,13 @@ function renderExploreList(){
    la zone de recherche pour trouver plus de pizzerias, sans bouton à cliquer. */
 let infiniteLoadInFlight = false;
 document.getElementById("exploreList").addEventListener("scroll", () => {
-  if(currentScreen !== "explore" || infiniteLoadInFlight || !lastCenter || currentRadius >= MAX_RADIUS) return;
+  if(currentScreen !== "explore" || infiniteLoadInFlight || !lastCenter) return;
   const el = document.getElementById("exploreList");
   if(el.scrollTop + el.clientHeight >= el.scrollHeight - 120){
     infiniteLoadInFlight = true;
-    searchNearby(lastCenter, Math.min(currentRadius + 3000, MAX_RADIUS)).finally(() => { infiniteLoadInFlight = false; });
+    // Chaque palier élargit un peu plus (3km, puis 6km, 10km, 15km, 21km...) pour rester performant même très loin.
+    const nextRadius = currentRadius + Math.min(3000 + Math.floor(currentRadius/10000)*2000, 10000);
+    searchNearby(lastCenter, nextRadius).finally(() => { infiniteLoadInFlight = false; });
   }
 });
 function renderFavList(){
@@ -950,7 +984,12 @@ function renderCommunityReviews(id){
   el.innerHTML = list.map(r=>`<div class="review"><div class="toprow"><span>${r.user}</span><div class="stars" id="cr-${r.id}"></div></div><p>${r.text}</p>${r.photo?`<img src="${r.photo}">`:""}</div>`).join("");
   list.forEach(r=>renderStars(document.getElementById(`cr-${r.id}`), r.rating));
 }
-function bindDraftStars(){ renderStars(document.getElementById("draftStars"), draftRating, (v)=>{ draftRating=v; bindDraftStars(); }); }
+function bindDraftStars(){
+  renderStars(document.getElementById("draftStars"), draftRating, (v)=>{ draftRating=v; bindDraftStars(); });
+  const lbl = document.getElementById("draftRatingLabel");
+  lbl.textContent = draftRating > 0 ? `${draftRating} / 5` : "Touchez une étoile";
+  lbl.style.color = draftRating > 0 ? "var(--tomato)" : "var(--text-muted)";
+}
 bindDraftStars();
 document.getElementById("toggleReviewForm").addEventListener("click", ()=>{
   if(hasReviewed(currentId)) return;
@@ -965,14 +1004,16 @@ document.getElementById("draftFileInput").addEventListener("change",(e)=>{
 });
 document.getElementById("publishReviewBtn").addEventListener("click", ()=>{
   const text=document.getElementById("draftText").value.trim();
-  if(!text || !currentId || hasReviewed(currentId)) return;
+  if(!currentId || hasReviewed(currentId)) return;
+  if(draftRating === 0){ setStatus("Sélectionnez une note (touchez une étoile) avant de publier.", true); return; }
+  if(!text){ setStatus("Ajoutez un petit commentaire avant de publier.", true); return; }
   const name=document.getElementById("draftName").value.trim() || loadProfile().name || "Vous";
   const review={ id:"r"+Date.now(), user:name, rating:draftRating, text, photo:draftPhotoData };
   communityReviews[currentId]=[review, ...(communityReviews[currentId]||[])];
   saveReviews(); markReviewed(currentId);
-  const totalPts = addPoints(10);
+  addPoints(10);
   document.getElementById("draftText").value=""; document.getElementById("draftName").value="";
-  draftPhotoData=null; draftRating=5; document.getElementById("draftPhotoLabel").textContent="Ajouter une photo";
+  draftPhotoData=null; draftRating=0; document.getElementById("draftPhotoLabel").textContent="Ajouter une photo";
   bindDraftStars(); document.getElementById("reviewform").style.display="none";
   renderCommunityReviews(currentId);
   const {avg,count}=communityStats(currentId);
@@ -982,6 +1023,7 @@ document.getElementById("publishReviewBtn").addEventListener("click", ()=>{
   updateReviewButton(currentId);
   renderMarkers(lastResults); renderExploreList(); renderProfil();
   showRewardToast("Merci pour votre avis !", 10);
+  setStatus("");
 });
 
 /* ---------- PROFIL ---------- */
