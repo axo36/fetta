@@ -52,6 +52,25 @@
 
   /* explorer / favoris list */
   .card-list{display:flex; flex-direction:column; gap:12px;}
+  .card-list.grid{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+  .card-list.grid .rcard{flex-direction:column;}
+  .card-list.grid .rcard img, .card-list.grid .rc-fallback{width:100%; height:90px;}
+  #exploreToolbar{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px;}
+  #sortSelect{
+    flex:1; background:var(--surface); border:1px solid var(--line); color:var(--cream);
+    border-radius:10px; padding:8px 10px; font-family:'Work Sans'; font-size:12.5px; outline:none;
+  }
+  .rank-badge{
+    flex-shrink:0; width:22px; height:22px; border-radius:50%; background:var(--bg);
+    border:1px solid var(--line); display:flex; align-items:center; justify-content:center;
+    font-size:10px; font-weight:700; color:var(--text-muted); margin-right:2px;
+  }
+  .rc-distance{color:var(--tomato) !important; font-weight:600;}
+  .load-more-btn{
+    display:block; width:100%; margin-top:14px; background:var(--surface); border:1px solid var(--line);
+    color:var(--cream); border-radius:12px; padding:12px; font-family:'Work Sans'; font-weight:600; font-size:13px; cursor:pointer;
+  }
+  .load-more-btn:disabled{opacity:.5; cursor:default;}
   .empty{font-size:13px; color:var(--text-muted); text-align:center; padding:24px 0;}
   .retry-btn{display:block; margin:10px auto 0; background:var(--tomato); border:none; color:var(--cream); border-radius:999px; padding:8px 16px; font-size:12.5px; font-weight:600; cursor:pointer;}
   .rcard{display:flex; gap:10px; background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:8px; cursor:pointer;}
@@ -90,6 +109,19 @@
   #locateBtn{position:absolute; right:14px; bottom:14px; z-index:5; background:var(--tomato); color:var(--cream); border:none; border-radius:999px; padding:11px 16px; font-family:'Work Sans'; font-weight:600; font-size:13px; cursor:pointer; display:flex; align-items:center; gap:7px; box-shadow:0 6px 18px rgba(0,0,0,0.4);}
   #locateBtn svg{stroke:var(--cream); width:15px; height:15px;}
   #locateBtn:disabled{opacity:.5; cursor:default;}
+  #searchHereBtn{
+    position:absolute; left:50%; top:14px; transform:translateX(-50%); z-index:5;
+    background:var(--cream); color:var(--bg); border:none; border-radius:999px; padding:9px 16px;
+    font-family:'Work Sans'; font-weight:700; font-size:12.5px; cursor:pointer;
+    display:flex; align-items:center; gap:6px; box-shadow:0 6px 18px rgba(0,0,0,0.4);
+  }
+  #searchHereBtn svg{width:14px; height:14px;}
+  #mapLegend{
+    position:absolute; left:14px; top:14px; z-index:5; background:rgba(23,17,13,0.75);
+    border:1px solid var(--line); border-radius:12px; padding:8px 10px; display:flex; flex-direction:column; gap:5px;
+  }
+  #mapLegend span{display:flex; align-items:center; gap:6px; font-size:10.5px; color:var(--text-muted);}
+  .legend-swatch{width:9px; height:9px; border-radius:50%; flex-shrink:0;}
   #mapcard{position:absolute; left:14px; right:14px; bottom:14px; z-index:5; display:none;}
   #mapcard .inner{display:flex; gap:12px; background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:10px; cursor:pointer;}
   #mapcard img{width:60px; height:60px; object-fit:cover; border-radius:10px; flex-shrink:0;}
@@ -205,6 +237,12 @@
   <div id="main">
     <!-- EXPLORER -->
     <div id="screen-explore" class="screen active">
+      <div id="exploreToolbar">
+        <div class="tags" id="sortRow" style="margin-top:0; flex:1;"></div>
+        <button class="iconbtn" id="layoutToggle" title="Changer la disposition">
+          <svg viewBox="0 0 24 24" width="15" height="15"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        </button>
+      </div>
       <div class="card-list" id="exploreList"><p class="empty">Recherchez une ville ou activez la géolocalisation.</p></div>
     </div>
 
@@ -216,6 +254,11 @@
         <p>La carte n'a pas pu se charger. Vérifie ta connexion internet et recharge la page.</p>
       </div>
       <button id="locateBtn" disabled><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>Autour de moi</button>
+      <button id="searchHereBtn" style="display:none;"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>Chercher ici</button>
+      <div id="mapLegend">
+        <span><span class="legend-swatch" style="background:#4A90E2;"></span>Votre position</span>
+        <span><span class="legend-swatch" style="background:var(--tomato);"></span>Pizzeria</span>
+      </div>
       <div id="mapcard"><div class="inner" id="mapcardInner"></div></div>
     </div>
 
@@ -228,9 +271,17 @@
     <!-- PROFIL -->
     <div id="screen-profil" class="screen">
       <div class="profile-top">
-        <div class="avatar"><svg viewBox="0 0 24 24" width="24" height="24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></div>
-        <div><h2 style="font-weight:650; font-size:18px; color:var(--cream);">Vous</h2><p>Pizzaiolo explorateur</p></div>
+        <div class="avatar" id="avatarBtn" style="cursor:pointer; overflow:hidden; position:relative;">
+          <img id="avatarImg" style="display:none; width:100%; height:100%; object-fit:cover;">
+          <svg id="avatarPlaceholder" viewBox="0 0 24 24" width="24" height="24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
+          <div style="position:absolute; bottom:0; left:0; right:0; background:rgba(23,17,13,0.75); font-size:8px; text-align:center; padding:2px 0; color:var(--cream);">Modifier</div>
+        </div>
+        <div style="flex:1;">
+          <input id="profileNameInput" style="background:none; border:none; outline:none; font-family:'Fraunces'; font-weight:650; font-size:18px; color:var(--cream); width:100%; padding:0; border-bottom:1px dashed transparent;" value="Vous" />
+          <p>Pizzaiolo explorateur</p>
+        </div>
       </div>
+      <input type="file" id="avatarInput" accept="image/*" hidden>
       <div class="stats-row">
         <div class="stat"><div class="val" id="statAvis">0</div><div class="lbl">Avis</div></div>
         <div class="stat"><div class="val" id="statFav">0</div><div class="lbl">Favoris</div></div>
@@ -331,6 +382,10 @@ let placePhotos = loadJSON("fetta_photos", {});
 let autoPhotoCache = loadJSON("fetta_autophotos", {});
 let draftRating = 5, draftPhotoData = null;
 let lastResults = [], lastCenter = null, selectedMapId = null;
+let sortMode = "distance";
+let layoutMode = "list";
+let currentRadius = 3000;
+const MAX_RADIUS = 15000;
 
 function loadJSON(key, fallback){ try{ const r = localStorage.getItem(key); return r ? JSON.parse(r) : fallback; }catch(e){ return fallback; } }
 function saveFavorites(){ try{ localStorage.setItem("fetta_favorites_v2", JSON.stringify(favoritesData)); }catch(e){} }
@@ -340,6 +395,28 @@ function saveAutoPhotoCache(){ try{ localStorage.setItem("fetta_autophotos", JSO
 function myReviewedIds(){ return loadJSON("fetta_my_reviews", []); }
 function hasReviewed(id){ return myReviewedIds().includes(id); }
 function markReviewed(id){ const l = myReviewedIds(); if(!l.includes(id)){ l.push(id); try{ localStorage.setItem("fetta_my_reviews", JSON.stringify(l)); }catch(e){} } }
+
+/* ---------- Profil (nom + photo, local) ---------- */
+function loadProfile(){ return loadJSON("fetta_profile", { name:"Vous", avatar:null }); }
+function saveProfile(p){ try{ localStorage.setItem("fetta_profile", JSON.stringify(p)); }catch(e){} }
+function applyProfileToUI(){
+  const p = loadProfile();
+  document.getElementById("profileNameInput").value = p.name || "Vous";
+  document.getElementById("draftName").placeholder = p.name && p.name!=="Vous" ? p.name : "Votre prénom";
+  const img = document.getElementById("avatarImg"), ph = document.getElementById("avatarPlaceholder");
+  if(p.avatar){ img.src = p.avatar; img.style.display="block"; ph.style.display="none"; }
+  else { img.style.display="none"; ph.style.display="block"; }
+}
+document.getElementById("avatarBtn").addEventListener("click", () => document.getElementById("avatarInput").click());
+document.getElementById("avatarInput").addEventListener("change", (e) => {
+  const file = e.target.files[0]; if(!file) return;
+  const reader = new FileReader();
+  reader.onload = () => { const p = loadProfile(); p.avatar = reader.result; saveProfile(p); applyProfileToUI(); };
+  reader.readAsDataURL(file);
+});
+document.getElementById("profileNameInput").addEventListener("change", (e) => {
+  const p = loadProfile(); p.name = e.target.value.trim() || "Vous"; saveProfile(p); applyProfileToUI();
+});
 
 /* ---------- Points & récompenses ---------- */
 function getPoints(){ return loadJSON("fetta_points", 0); }
@@ -431,22 +508,30 @@ function initMap(){
   return true;
 }
 
-/* Recherche automatiquement la nouvelle zone quand on déplace/zoome la carte,
-   avec un délai (debounce) pour ne pas relancer une recherche à chaque pixel. */
+let userPosMarker = null;
+function setUserPosition(loc){
+  if(!map) return;
+  if(userPosMarker){ userPosMarker.setLatLng([loc.lat, loc.lng]); return; }
+  userPosMarker = L.circleMarker([loc.lat, loc.lng], {
+    radius:8, color:"#fff", weight:2, fillColor:"#4A90E2", fillOpacity:1,
+  }).addTo(map);
+}
+
+/* Affiche un bouton "Chercher ici" quand on déplace la carte, au lieu de relancer
+   la recherche silencieusement — l'utilisateur garde la main. */
 let moveTimer = null;
-let searchInFlight = false;
 function bindMapAutoSearch(){
   map.on("moveend", () => {
-    if(currentScreen !== "map") return; // on ne recherche que quand on regarde la carte
+    if(currentScreen !== "map" || !lastCenter) return;
     const c = map.getCenter();
     const newCenter = { lat: c.lat, lng: c.lng };
-    if(lastCenter && dist(lastCenter, newCenter) < 0.015 ) return; // déplacement trop petit, pas la peine
-    clearTimeout(moveTimer);
-    moveTimer = setTimeout(() => {
-      if(searchInFlight) return;
-      searchInFlight = true;
-      searchNearby(newCenter).finally(() => { searchInFlight = false; });
-    }, 700);
+    const btn = document.getElementById("searchHereBtn");
+    if(dist(lastCenter, newCenter) < 0.01){ btn.style.display = "none"; return; }
+    btn.style.display = "flex";
+    btn.onclick = () => {
+      searchNearby(newCenter, 3000);
+      btn.style.display = "none";
+    };
   });
 }
 function renderMarkers(places){
@@ -483,11 +568,12 @@ async function fetchOverpass(query){
   throw lastErr || new Error("Overpass indisponible");
 }
 
-async function searchNearby(loc){
+async function searchNearby(loc, radius){
   lastCenter = loc;
+  currentRadius = radius || 3000;
   setLoading(true, "Recherche des pizzerias…"); setStatus("");
-  const radius = 3000;
-  const query = `[out:json][timeout:20];(node["amenity"="restaurant"]["cuisine"~"pizza",i](around:${radius},${loc.lat},${loc.lng});way["amenity"="restaurant"]["cuisine"~"pizza",i](around:${radius},${loc.lat},${loc.lng});node["shop"="pizza"](around:${radius},${loc.lat},${loc.lng});node["amenity"="fast_food"]["cuisine"~"pizza",i](around:${radius},${loc.lat},${loc.lng}););out center tags;`;
+  const r = currentRadius;
+  const query = `[out:json][timeout:20];(node["amenity"="restaurant"]["cuisine"~"pizza",i](around:${r},${loc.lat},${loc.lng});way["amenity"="restaurant"]["cuisine"~"pizza",i](around:${r},${loc.lat},${loc.lng});node["shop"="pizza"](around:${r},${loc.lat},${loc.lng});node["amenity"="fast_food"]["cuisine"~"pizza",i](around:${r},${loc.lat},${loc.lng}););out center tags;`;
   try{
     const data = await fetchOverpass(query);
     setLoading(false);
@@ -528,22 +614,66 @@ function renderTags(){
     renderTags(); renderExploreList();
   }));
 }
+const SORT_OPTIONS = [
+  { key:"distance", label:"Distance" },
+  { key:"rating", label:"Mieux notées" },
+  { key:"reviews", label:"Plus d'avis" },
+  { key:"alpha", label:"A→Z" },
+];
+function renderSortRow(){
+  document.getElementById("sortRow").innerHTML = SORT_OPTIONS.map(o =>
+    `<button class="chip ${sortMode===o.key?'active':''}" data-sort="${o.key}">${o.label}</button>`).join("");
+  document.querySelectorAll("[data-sort]").forEach(btn => btn.addEventListener("click", () => {
+    sortMode = btn.dataset.sort; renderSortRow(); renderExploreList();
+  }));
+}
+document.getElementById("layoutToggle").addEventListener("click", () => {
+  layoutMode = layoutMode === "list" ? "grid" : "list";
+  renderExploreList();
+});
+
 function filteredResults(){
   let list=[...lastResults];
   if(activeTags.includes("Non notées")) list=list.filter(p=>communityStats(p.id).count===0);
-  if(activeTags.includes("Le plus proche") && lastCenter) list.sort((a,b)=>dist(lastCenter,a)-dist(lastCenter,b));
+  if(lastCenter){
+    list.forEach(p => p._distKm = distKm(lastCenter, p));
+  }
+  switch(sortMode){
+    case "rating":
+      list.sort((a,b) => communityStats(b.id).avg - communityStats(a.id).avg || communityStats(b.id).count - communityStats(a.id).count);
+      break;
+    case "reviews":
+      list.sort((a,b) => communityStats(b.id).count - communityStats(a.id).count);
+      break;
+    case "alpha":
+      list.sort((a,b) => a.name.localeCompare(b.name));
+      break;
+    case "distance":
+    default:
+      if(lastCenter) list.sort((a,b) => (a._distKm||0) - (b._distKm||0));
+  }
+  if(activeTags.includes("Le plus proche") && lastCenter) list.sort((a,b) => (a._distKm||0)-(b._distKm||0));
   return list;
 }
 function dist(c,p){ return Math.hypot(c.lat-p.lat, c.lng-p.lng); }
+function distKm(c,p){
+  const R = 6371;
+  const dLat = (p.lat-c.lat) * Math.PI/180;
+  const dLng = (p.lng-c.lng) * Math.PI/180;
+  const a = Math.sin(dLat/2)**2 + Math.cos(c.lat*Math.PI/180)*Math.cos(p.lat*Math.PI/180)*Math.sin(dLng/2)**2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+}
 
-function cardHTML(p){
+function cardHTML(p, rank){
   const photos = placePhotos[p.id]||[];
   const isFav = !!favoritesData[p.id];
+  const distTxt = (p._distKm!==undefined) ? `${p._distKm < 1 ? Math.round(p._distKm*1000)+" m" : p._distKm.toFixed(1)+" km"}` : "";
   return `
   <div class="rcard" data-id="${p.id}">
     ${photos[0]?`<img src="${photos[0]}" alt="${p.name}">`:`<div class="rc-fallback">🍕</div>`}
     <div class="rc-info">
-      <h4>${p.name}</h4><p>${p.address}</p>
+      <h4>${rank?`<span class="rank-badge">${rank}</span>`:""}${p.name}</h4>
+      <p>${distTxt ? `<span class="rc-distance">${distTxt}</span> · ` : ""}${p.address}</p>
       <div class="stars" id="stars-${cssId(p.id)}"></div>
       ${medalHTML(p.id)}
     </div>
@@ -555,16 +685,35 @@ function cssId(id){ return id.replace("/","-"); }
 function renderExploreList(){
   const list = filteredResults();
   const el = document.getElementById("exploreList");
+  el.className = "card-list" + (layoutMode==="grid" ? " grid" : "");
   if(!list.length){ el.innerHTML = `<p class="empty">Aucun résultat. Cherchez une ville ou changez de filtres.</p>`; return; }
-  el.innerHTML = `<div class="card-list">${list.map(cardHTML).join("")}</div>`;
+  el.innerHTML = list.map((p,i) => cardHTML(p, i+1)).join("");
+  if(currentRadius >= MAX_RADIUS){
+    el.insertAdjacentHTML("beforeend", `<p class="empty">Zone de recherche maximale atteinte (${MAX_RADIUS/1000} km).</p>`);
+  } else {
+    el.insertAdjacentHTML("beforeend", `<div id="infiniteLoader" style="text-align:center; padding:16px 0; font-size:12px; color:var(--text-muted);">Faites défiler pour chercher plus loin…</div>`);
+  }
   list.forEach(p=>{ const {avg}=communityStats(p.id); renderStars(document.getElementById(`stars-${cssId(p.id)}`), avg); });
   bindCardEvents(el, list);
 }
+
+/* Défilement infini : en approchant du bas de la liste, élargit automatiquement
+   la zone de recherche pour trouver plus de pizzerias, sans bouton à cliquer. */
+let infiniteLoadInFlight = false;
+document.getElementById("exploreList").addEventListener("scroll", () => {
+  if(currentScreen !== "explore" || infiniteLoadInFlight || !lastCenter || currentRadius >= MAX_RADIUS) return;
+  const el = document.getElementById("exploreList");
+  if(el.scrollTop + el.clientHeight >= el.scrollHeight - 120){
+    infiniteLoadInFlight = true;
+    searchNearby(lastCenter, Math.min(currentRadius + 3000, MAX_RADIUS)).finally(() => { infiniteLoadInFlight = false; });
+  }
+});
 function renderFavList(){
   const list = Object.values(favoritesData);
+  if(lastCenter) list.forEach(p => p._distKm = distKm(lastCenter, p));
   const el = document.getElementById("favList");
   if(!list.length){ el.innerHTML = `<p class="empty">Touchez le cœur sur une pizzeria pour la retrouver ici — vos favoris restent même si vous changez de ville.</p>`; return; }
-  el.innerHTML = list.map(cardHTML).join("");
+  el.innerHTML = list.map(p => cardHTML(p, null)).join("");
   list.forEach(p=>{ const {avg}=communityStats(p.id); renderStars(document.getElementById(`stars-${cssId(p.id)}`), avg); });
   bindCardEvents(el, list);
 }
@@ -696,7 +845,7 @@ document.getElementById("draftFileInput").addEventListener("change",(e)=>{
 document.getElementById("publishReviewBtn").addEventListener("click", ()=>{
   const text=document.getElementById("draftText").value.trim();
   if(!text || !currentId || hasReviewed(currentId)) return;
-  const name=document.getElementById("draftName").value.trim()||"Vous";
+  const name=document.getElementById("draftName").value.trim() || loadProfile().name || "Vous";
   const review={ id:"r"+Date.now(), user:name, rating:draftRating, text, photo:draftPhotoData };
   communityReviews[currentId]=[review, ...(communityReviews[currentId]||[])];
   saveReviews(); markReviewed(currentId);
@@ -749,22 +898,24 @@ document.getElementById("locateBtn").addEventListener("click", ()=>{
   if(!navigator.geolocation){ setStatus("Géolocalisation non disponible.", true); return; }
   setStatus("Localisation en cours…");
   navigator.geolocation.getCurrentPosition(
-    (pos)=>{ const loc={lat:pos.coords.latitude, lng:pos.coords.longitude}; map.setView([loc.lat,loc.lng],14); searchNearby(loc); setStatus(""); },
+    (pos)=>{ const loc={lat:pos.coords.latitude, lng:pos.coords.longitude}; map.setView([loc.lat,loc.lng],14); setUserPosition(loc); searchNearby(loc, 3000); setStatus(""); },
     ()=>setStatus("Impossible d'obtenir votre position — autorisez la géolocalisation.", true)
   );
 });
 
 /* ---------- INIT ---------- */
 renderTags();
+renderSortRow();
 renderProfil();
+applyProfileToUI();
 if(initMap()){
   if(navigator.geolocation){
     navigator.geolocation.getCurrentPosition(
-      (pos)=>{ const loc={lat:pos.coords.latitude, lng:pos.coords.longitude}; map.setView([loc.lat,loc.lng],14); searchNearby(loc); },
-      ()=>searchNearby({lat:48.8566, lng:2.3522}),
+      (pos)=>{ const loc={lat:pos.coords.latitude, lng:pos.coords.longitude}; map.setView([loc.lat,loc.lng],14); setUserPosition(loc); searchNearby(loc, 3000); },
+      ()=>searchNearby({lat:48.8566, lng:2.3522}, 3000),
       { timeout:5000 }
     );
-  } else searchNearby({lat:48.8566, lng:2.3522});
+  } else searchNearby({lat:48.8566, lng:2.3522}, 3000);
 }
 
 } // fin runApp
